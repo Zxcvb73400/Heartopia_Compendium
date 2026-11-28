@@ -2054,8 +2054,7 @@
       .join('');
     return (
       `<div class="pet-toolbar"><label class="search-wrap"><span>⌕</span><input id="pet-search" type="search" placeholder="搜尋食物…" aria-label="搜尋食物" value="${esc(petSearch)}"></label>` +
-      `<div class="segments" role="group" aria-label="食物篩選">${buttons}</div></div>` +
-      petBatchBar()
+      `<div class="segments" role="group" aria-label="食物篩選">${buttons}</div></div>`
     );
   }
   // 批量：只在「未吃過」篩選時出現，把目前列出的未吃過食物全部設為「不喜歡」（可再用搜尋縮小範圍）
@@ -2114,18 +2113,24 @@
     const foods = foodsFor(pet),
       eaten = foods.filter(f => pet.eaten[f.id]).length,
       liked = foods.filter(f => pet.liked[f.id]).length,
-      disliked = eaten - liked,
-      shown = shownPetFoods(pet);
-    const list = shown.length
-      ? `<ul class="pet-food-list">${shown.map(f => petFoodItem(pet, f)).join('')}</ul>`
-      : '<p class="panel-empty">這個條件下沒有食物。</p>';
+      disliked = eaten - liked;
     $('pet-detail').innerHTML =
       '<section class="calc-card pet-card">' +
       petHeader(pet, foods.length, eaten, liked, disliked) +
       (foods.length
-        ? petToolbar() + list
+        ? petToolbar() + `<div id="pet-food-results">${petFoodResults(pet)}</div>`
         : '<p class="panel-empty">食物清單待補，資料更新後即可記錄吃過、喜歡與不喜歡的食物。</p>') +
       '</section>';
+  }
+  // 批量列與食物清單；搜尋時只重畫這一塊，不動搜尋框，注音／拼音輸入才不會被打斷
+  function petFoodResults(pet) {
+    const shown = shownPetFoods(pet);
+    return (
+      petBatchBar() +
+      (shown.length
+        ? `<ul class="pet-food-list">${shown.map(f => petFoodItem(pet, f)).join('')}</ul>`
+        : '<p class="panel-empty">這個條件下沒有食物。</p>')
+    );
   }
   $('pet-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -2268,11 +2273,9 @@
     }
     if (e.target.id !== 'pet-search') return;
     petSearch = e.target.value;
-    const pos = e.target.selectionStart;
-    renderPets();
-    const box = $('pet-search');
-    box.focus();
-    box.setSelectionRange(pos, pos);
+    const pet = currentPet(),
+      results = $('pet-food-results');
+    if (pet && results) results.innerHTML = petFoodResults(pet);
   });
   $('nav-achievements').addEventListener('click', () => showPanel('achievements'));
   $('nav-pets').addEventListener('click', () => showPanel('pets'));

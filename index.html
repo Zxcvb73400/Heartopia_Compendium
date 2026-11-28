@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- 內容安全政策：只允許本站的程式與資料；樣式允許內嵌（進度條寬度等） -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="color-scheme" content="light">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="color-scheme" content="light">
 <title>心動小鎮五星圖鑑｜記錄你的五星進度</title>
 <meta name="description" content="心動小鎮五星圖鑑：查詢釣魚、捕蟲、觀鳥五星條件、園藝花色與烹飪資料，追蹤收藏進度、成就與寵物飲食紀錄，並試算料理成本與利潤。非官方玩家整理，資料持續更新。">
-<link rel="canonical" href="https://heartopia-atlas.zyling.dev/">
+<link rel="canonical" href="https://heartopia-compendium.zyling.dev/">
 <meta property="og:title" content="心動小鎮五星圖鑑｜收藏圖鑑與料理成本計算">
 <meta property="og:description" content="查詢心動小鎮釣魚、捕蟲、觀鳥五星條件、園藝花色及烹飪資料，記錄圖鑑進度、成就與寵物紀錄，試算料理成本與利潤。非官方玩家整理。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="心動小鎮五星圖鑑">
 <meta property="og:locale" content="zh_TW">
-<meta property="og:url" content="https://heartopia-atlas.zyling.dev/">
-<meta property="og:image" content="https://heartopia-atlas.zyling.dev/social-card.jpg?v=2026-11-28.2">
+<meta property="og:url" content="https://heartopia-compendium.zyling.dev/">
+<meta property="og:image" content="https://heartopia-compendium.zyling.dev/social-card.jpg?v=2026-11-28.2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,9 +23,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="心動小鎮五星圖鑑｜收藏圖鑑與料理成本計算">
 <meta name="twitter:description" content="查詢心動小鎮釣魚、捕蟲、觀鳥五星條件、園藝花色與烹飪資料，追蹤收藏進度、成就與寵物紀錄，並試算料理成本與利潤。">
-<meta name="twitter:image" content="https://heartopia-atlas.zyling.dev/social-card.jpg?v=2026-11-28.2">
+<meta name="twitter:image" content="https://heartopia-compendium.zyling.dev/social-card.jpg?v=2026-11-28.2">
 <meta name="twitter:image:alt" content="心動小鎮五星圖鑑的圖片，展示釣魚、捕蟲、觀鳥、園藝與烹飪。">
-<meta name="atlas-updated-at" content="2026-11-28T03:49:43+08:00">
+<meta name="atlas-updated-at" content="2026-11-29T04:37:20+08:00">
 <meta name="theme-color" content="#34654f">
 <script type="application/ld+json">
 [
@@ -34,7 +33,7 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "心動小鎮五星圖鑑",
-    "url": "https://heartopia-atlas.zyling.dev/",
+    "url": "https://heartopia-compendium.zyling.dev/",
     "description": "非官方心動小鎮五星圖鑑，可查詢釣魚、捕蟲、觀鳥、園藝和烹飪資料，追蹤收藏進度、成就與寵物飲食紀錄，並試算料理成本與利潤。",
     "inLanguage": "zh-Hant-TW"
   },
@@ -42,7 +41,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "心動小鎮五星圖鑑",
-    "url": "https://heartopia-atlas.zyling.dev/",
+    "url": "https://heartopia-compendium.zyling.dev/",
     "applicationCategory": "GameApplication",
     "operatingSystem": "Any",
     "isAccessibleForFree": true,
@@ -129,16 +128,23 @@
   <nav class="release-pagination" aria-label="更新紀錄分頁"><button id="release-newer" class="button" type="button" aria-controls="release-batches" disabled aria-label="較新的更新">← 較新</button><span id="release-page-status" aria-live="polite" aria-atomic="true">1 / 6</span><button id="release-older" class="button" type="button" aria-controls="release-batches" aria-label="較舊的更新">較舊 →</button></nav>
   </section>
   <p><button id="report-issue" class="button">記錄資料問題</button> <small>產生問題紀錄，複製後可貼到留言告知作者；不會自動傳送。</small></p>
-  <!-- 頁尾：資料來源說明 -->
-<footer class="source-footer"><section class="release-source-notes" aria-label="資料來源與更新說明"><h3>資料來源與更新說明</h3><p>圖鑑目前<strong>根據作者需求緩慢更新中</strong>。如發現資料遺漏、名稱或等級錯誤等問題，歡迎使用「記錄資料問題」告知作者，協助修正。</p>
-  <p>資料來源：心動小鎮非官方圖鑑百科（Guava）、Facebook、小紅書等公開平台之玩家分享資訊，以及自行蒐集的遊戲圖鑑資料。尚未確認的條件會標示為 N/A 或待補。</p>
-  <p>售價、成本與利潤的倍率計算皆以無條件捨去為主，數字可能會有些許誤差；花卉售價依遊戲規則進位至 5 的倍數。如發現數字與遊戲不符，歡迎使用「記錄資料問題」並附上截圖協助修正。</p></section>
-<p>料理利潤＝星級售價－每份成本。成本以材料售價計算，子料理以 1 星售價計入；不計製作時間。</p>
-<p>每次開啟或重新整理網頁會回到上次瀏覽的頁面，篩選沿用上次的設定，只有時段改回現在的時段；勾選進度不受影響。愛好等級各分類分開記憶（例如釣魚 10 級、觀鳥 8 級），第一次開啟為 10 級（含）以下，最高可選到 14 級。</p>
+  <!-- 頁尾：關於本站、資料來源與更新、計算方式、瀏覽設定 -->
+<footer class="source-footer">
+<section class="release-source-notes" aria-labelledby="footer-about"><h3 id="footer-about">關於本站</h3>
+  <p>本網站為玩家自製的非官方攻略／輔助工具，提供圖鑑查詢、收藏紀錄與料理成本試算，遊戲相關資料版權均歸《心動小鎮》官方所有。</p>
+  <p>收藏進度只保存在你目前使用的瀏覽器中，不會上傳，因此完全不需要登入或填寫帳號密碼。換裝置或清除瀏覽器資料前，請先匯出備份。</p></section>
+<section class="release-source-notes" aria-labelledby="footer-source"><h3 id="footer-source">資料來源與更新</h3>
+  <p>資料整理自心動小鎮非官方圖鑑百科（Guava）、Facebook、小紅書等公開平台的玩家分享，以及作者自行蒐集的遊戲資料；尚未確認的內容會標示為 N/A 或待補。</p>
+  <p>圖鑑目前<strong>依作者需求緩慢更新中</strong>。發現資料遺漏或錯誤時，歡迎使用「記錄資料問題」並附上截圖告知作者。</p></section>
+<section class="release-source-notes" aria-labelledby="footer-calc"><h3 id="footer-calc">計算方式</h3>
+  <p>料理利潤＝星級售價－每份成本。成本以材料售價計算，子料理以 1 星售價計入，不計製作時間。</p>
+  <p>2～5 星售價依倍率推算時以無條件捨去計算，花卉依遊戲規則進位至 5 的倍數，可能與遊戲內數字有些許誤差。</p></section>
+<section class="release-source-notes" aria-labelledby="footer-browse"><h3 id="footer-browse">瀏覽設定</h3>
+  <p>重新開啟網頁時會回到上次瀏覽的頁面，並沿用上次的篩選，只有時段會改回現在的時段。愛好等級各分類分開記憶，預設為 10 級（含）以下，最高可選到 14 級。</p></section>
 <p>本站資訊僅供參考，不保證完全正確、完整或即時。</p>
 </footer>
   <p class="site-tagline">希望我不要再重複拍到五星鳥了，阿們。</p>
-  <p class="site-update-note">最後更新：<time id="site-last-updated" datetime="2026-11-28T03:49:43+08:00">2026/11/28 03:49</time><span>（台灣時間）</span></p>
+  <p class="site-update-note">最後更新：<time id="site-last-updated" datetime="2026-11-29T04:37:20+08:00">2026/11/29 04:37</time><span>（台灣時間）</span></p>
   <p class="site-author">作者：墨染</p>
 </main>
 </div>
@@ -168,5 +174,5 @@
 <!-- 載入順序不可調換：核心邏輯 → 資料載入器 → 畫面程式 -->
 <script src="js/journal-core.js?v=2026-11-26.1"></script>
 <script src="js/data-loader.js?v=2026-11-26.1"></script>
-<script src="js/app.js?v=2026-11-28.2"></script>
+<script src="js/app.js?v=2026-11-29.1"></script>
 </body></html>

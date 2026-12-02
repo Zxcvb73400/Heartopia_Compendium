@@ -25,7 +25,7 @@
 <meta name="twitter:description" content="查詢心動小鎮釣魚、捕蟲、觀鳥五星條件、園藝花色與烹飪資料，追蹤收藏進度、成就與寵物紀錄，並試算料理成本與利潤。">
 <meta name="twitter:image" content="https://heartopia-compendium.zyling.dev/social-card.jpg?v=2026-11-28.2">
 <meta name="twitter:image:alt" content="心動小鎮五星圖鑑的圖片，展示釣魚、捕蟲、觀鳥、園藝與烹飪。">
-<meta name="atlas-updated-at" content="2026-11-29T04:37:20+08:00">
+<meta name="atlas-updated-at" content="2026-12-03T06:49:51+08:00">
 <meta name="theme-color" content="#34654f">
 <script type="application/ld+json">
 [
@@ -53,7 +53,7 @@
 <!-- 圖示用實體檔案，搜尋結果與手機主畫面才抓得到 -->
 <link rel="icon" href="favicon.svg?v=2026-11-27.1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2026-11-27.1">
-<link rel="stylesheet" href="css/style.css?v=2026-11-28.2">
+<link rel="stylesheet" href="css/style.css?v=2026-12-03.1">
 <!-- 配色：其他六組配色與配色按鈕樣式；theme.js 在畫面出現前套用上次選的配色 -->
 <link rel="stylesheet" href="css/themes.css?v=2026-11-28.1">
 <script src="js/theme.js?v=2026-11-28.1"></script>
@@ -144,8 +144,9 @@
 <p>本站資訊僅供參考，不保證完全正確、完整或即時。</p>
 </footer>
   <p class="site-tagline">希望我不要再重複拍到五星鳥了，阿們。</p>
-  <p class="site-update-note">最後更新：<time id="site-last-updated" datetime="2026-11-29T04:37:20+08:00">2026/11/29 04:37</time><span>（台灣時間）</span></p>
+  <p class="site-update-note">最後更新：<time id="site-last-updated" datetime="2026-12-03T06:49:51+08:00">2026/12/03 06:49</time><span>（台灣時間）</span></p>
   <p class="site-author">作者：墨染</p>
+  <p class="site-author site-contact">聯絡我：<a href="mailto:heartopia-compendium@zyling.dev">heartopia-compendium@zyling.dev</a></p>
 </main>
 </div>
 <div id="toast" role="status" class="toast" hidden></div>
@@ -169,10 +170,10 @@
 <details class="help-topic"><summary>備份、還原與換裝置</summary><div><ol><li>按「匯出備份」，確認 JSON 檔案已下載並保存。</li><li>換裝置、換瀏覽器或從本機檔案移到網站時，在新位置按「匯入進度」，選取備份檔。</li><li>「合併進度」保留雙方已完成項目與目前篩選；「取代目前進度」使用備份的勾選與篩選，操作前請先備份。</li></ol><p>收藏進度只保存在目前瀏覽器，不會上傳或跨裝置同步。清除網站資料、更換網址或瀏覽器，可能無法讀取原進度。</p><p>首次累積 10 筆收集，或與上次匯出相比有 10 筆變更時，系統會提醒備份；保存紀錄不代表檔案已下載成功。</p><p><strong>舊版備份：</strong>可匯入相容的舊版 JSON；有兩份進度時可依序合併。舊版花色紀錄會對應至可見花色，無法對應的項目會在匯入前提示，原始備份檔不受影響。</p></div></details>
 <details class="help-topic"><summary>回報資料問題</summary><div><p>使用「記錄資料問題」產生含版本與目前篩選的文字紀錄，補上項目名稱、問題及可核對的來源，複製後貼到留言告知作者；目前不會自動傳送。</p></div></details>
 </div><button class="button primary" data-close>知道了</button></dialog>
-<dialog id="report-dialog"><div class="dialog-heading"><h2>記錄資料問題</h2><button class="icon-button" data-close aria-label="關閉問題紀錄">×</button></div><p>請補充問題與來源，按「複製問題紀錄」後貼到留言告知作者。此功能不會自動傳送，也不會包含你的收藏紀錄。</p><label for="report-text">問題內容</label><textarea id="report-text" class="report-field"></textarea><button id="copy-report" class="button primary">複製問題紀錄</button></dialog>
+<dialog id="report-dialog"><div class="dialog-heading"><h2>記錄資料問題</h2><button class="icon-button" data-close aria-label="關閉問題紀錄">×</button></div><p class="report-intro">補上問題與來源後，<strong>複製貼到留言告知我或是直接寄信</strong>。此功能不會自動傳送，也不會包含你的收藏紀錄。</p><label for="report-text">問題內容</label><textarea id="report-text" class="report-field"></textarea><div class="report-actions"><button id="copy-report" class="button primary" type="button">複製問題紀錄</button></div><div class="report-contact"><span class="report-contact-label">聯絡我</span><a class="report-contact-mail" href="mailto:heartopia-compendium@zyling.dev">heartopia-compendium@zyling.dev</a></div></dialog>
 <dialog id="import-dialog"><div class="dialog-heading"><h2>還原進度</h2><button class="icon-button" data-close aria-label="取消匯入">×</button></div><p id="import-summary"></p><p>合併會保留雙方已完成項目、成就與寵物紀錄；取代會覆蓋目前的勾選、篩選、成就與寵物紀錄。</p><div class="dialog-actions"><button class="button" data-close>取消</button><button id="replace-backup" class="button">取代目前進度</button><button id="merge-backup" class="button primary">合併進度</button></div></dialog>
 <!-- 載入順序不可調換：核心邏輯 → 資料載入器 → 畫面程式 -->
 <script src="js/journal-core.js?v=2026-11-26.1"></script>
 <script src="js/data-loader.js?v=2026-11-26.1"></script>
-<script src="js/app.js?v=2026-11-29.1"></script>
+<script src="js/app.js?v=2026-12-03.1"></script>
 </body></html>

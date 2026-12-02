@@ -1416,13 +1416,17 @@
         return;
       }
     }
-    toast('已複製問題紀錄，請貼到留言告知作者。');
+    toast('已複製問題紀錄，請貼到留言告知我。');
     // 提示會被對話框背景遮住，按鈕本身也短暫顯示已複製
-    const button = $('copy-report');
+    flashCopied($('copy-report'));
+  });
+  // 按鈕短暫顯示「已複製 ✓」再還原
+  function flashCopied(button) {
+    if (!button._label) button._label = button.textContent;
     button.textContent = '已複製 ✓';
     clearTimeout(button._resetTimer);
-    button._resetTimer = setTimeout(() => (button.textContent = '複製問題紀錄'), 2000);
-  });
+    button._resetTimer = setTimeout(() => (button.textContent = button._label), 2000);
+  }
   function resetFilters() {
     state.filters[state.active] = JournalCore.defaults(state.active);
     JournalCore.syncHabitatFilters(state, state.active);

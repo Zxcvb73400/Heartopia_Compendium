@@ -130,6 +130,13 @@ button:hover {
   display: flex;
   flex-direction: column;
   z-index: 2;
+  /* 視窗高度不夠時仍可捲動（保底），但不顯示捲軸 */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar {
+  display: none;
 }
 .brand {
   display: flex;
@@ -3637,7 +3644,13 @@ body:not(.is-ready) > :not(.load-error) {
     font-weight: 700;
   }
   .side-panel { display: none; margin-top: 8px; }
-  .sidebar.open .side-panel { display: block; }
+  /* 展開的選單比螢幕高時，在選單內捲動，避免下方項目看不到 */
+  .sidebar.open .side-panel {
+    display: block;
+    max-height: calc(100dvh - 86px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .sidebar #categories { display: grid; gap: 6px; margin: 0; }
   .sidebar .nav-item,
   .sidebar #nav-calculator,
@@ -5411,3 +5424,76 @@ body:not(.is-ready) > :not(.load-error) {
     justify-content: center;
   }
 }
+
+/* ======== 桌面版側欄：隨視窗高度連續縮放（矮螢幕縮緊、高螢幕放大） ========
+ * 約 440px 高仍可完整放下全部選項；越高的螢幕間距、字級與圖示越大，填滿側欄。 */
+.site-contact { margin-top: 0; }
+.site-contact a { color: inherit; }
+@media (min-width: 801px) {
+  .sidebar {
+    padding-top: clamp(12px, 3.4vh, 36px);
+    padding-bottom: clamp(10px, 2.4vh, 28px);
+  }
+  .home-nav { margin-top: clamp(8px, 2.9vh, 32px); }
+  .sidebar .nav-item {
+    padding-top: clamp(5px, calc(2.6vh - 6px), 22px);
+    padding-bottom: clamp(5px, calc(2.6vh - 6px), 22px);
+  }
+  .sidebar .nav-name { font-size: clamp(14px, calc(0.6vh + 9px), 16px); }
+  .sidebar .nav-count { font-size: clamp(11px, calc(0.4vh + 7.6px), 12.5px); }
+  .sidebar .nav-icon,
+  .sidebar .nav-icon svg { width: clamp(24px, 2.6vh, 28px); height: clamp(24px, 2.6vh, 28px); }
+  nav, .home-nav + nav { gap: clamp(2px, 0.75vh, 8px); margin-top: clamp(2px, 0.75vh, 8px); }
+  #categories + .panel-nav,
+  .panel-nav ~ .panel-nav,
+  .panel-nav ~ .calculator-nav { margin-top: clamp(2px, 0.75vh, 8px); }
+  .nav-divider { margin: clamp(4px, 1.4vh, 16px) 6px clamp(2px, 0.75vh, 8px); }
+}
+
+/* ======== 記錄資料問題：操作按鈕與聯絡區 ======== */
+#report-dialog .report-intro { margin-top: 0; line-height: 1.75; }
+#report-dialog .report-intro strong { color: var(--deep); }
+#report-dialog label[for="report-text"] { display: block; margin: 14px 0 6px; font-size: 13px; color: var(--sub); }
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.report-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 18px;
+  text-decoration: none;
+}
+.report-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.report-contact-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--deep);
+}
+.report-contact-mail {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.report-contact-mail:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .report-actions .button { flex: 1 1 0; }
+}
+

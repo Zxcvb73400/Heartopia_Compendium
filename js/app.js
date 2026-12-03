@@ -477,6 +477,10 @@
   // 只有時段改回現在的時段、搜尋文字清空。勾選進度（state.done）不受影響。
   for (const c of JournalCore.categories)
     state.filters[c] = { ...state.filters[c], time: JournalCore.defaults(c).time, search: '' };
+  // 收藏進度（勾選、成就、寵物）的快照：只有進度真的變了，才顯示「已儲存在本機」；
+  // 只切換分類或篩選時不改狀態文字，避免新裝置還沒勾任何東西就顯示已儲存。
+  const progressKey = () => JSON.stringify([state.done, state.achievements, state.pets]);
+  let savedProgressKey = progressKey();
   let initialView = 'home';
   try {
     const savedView = localStorage.getItem(KEY + '.view');
@@ -503,7 +507,11 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
       storageAvailable = true;
-      $('save-state').textContent = '✓ 已儲存在本機';
+      const key = progressKey();
+      if (key !== savedProgressKey) {
+        savedProgressKey = key;
+        $('save-state').textContent = '✓ 已儲存在本機';
+      }
     } catch (e) {
       storageAvailable = false;
       $('save-state').textContent = '⚠ 未儲存，請匯出備份';
@@ -1386,13 +1394,19 @@
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) renderFilterSummary();
   });
-  // 問題紀錄的版本資訊一律取自最新一筆更新紀錄與資料版本，更新網站時不用手動改
+  // 網站各處顯示的「更新日期」統一取自 <meta name="atlas-updated-at">（上線時由 tools/bump-version.js 寫入），
+  // 與頁尾「最後更新」同一個來源，避免說明視窗、問題紀錄、頁尾各寫各的日期。
+  function siteUpdatedAt() {
+    const raw = document.querySelector('meta[name="atlas-updated-at"]')?.content || '';
+    const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    return m ? { raw, y: +m[1], mo: m[2], d: m[3], hh: m[4], mm: m[5] } : null;
+  }
+  // 問題紀錄的版本資訊：最新一筆更新紀錄的版本號＋網站最後更新時間，更新網站時不用手動改
   function currentReleaseLabel() {
-    const latest = (DATA.changelog || [])[0];
-    const release = latest
-      ? `v${latest.version}（${String(latest.date || '').replaceAll('-', '/')} 更新）`
-      : '版本未知';
-    return `${release}・資料版本 ${DATA.dataVersion || '未知'}`;
+    const latest = (DATA.changelog || [])[0],
+      at = siteUpdatedAt();
+    const version = latest ? `v${latest.version}` : '版本未知';
+    return at ? `${version}（最後更新 ${at.y}/${at.mo}/${at.d} ${at.hh}:${at.mm}）` : version;
   }
   $('report-issue').addEventListener('click', () => {
     $('report-text').value =
@@ -1682,6 +1696,7 @@
       );
       configureCategory();
       updateBackupStatus();
+      savedProgressKey = progressKey();
       $('save-state').textContent = '✓ 已同步其他分頁';
     } catch {
       toast('其他分頁的進度格式有誤，保留目前畫面。');
@@ -1709,7 +1724,11 @@
     const versionEl = document.querySelector('#help-dialog .release-notice strong'),
       timeEl = document.querySelector('#help-dialog .release-notice time');
     if (versionEl) versionEl.textContent = '版本告示 · v' + latest.version;
-    if (timeEl && y) {
+    const at = siteUpdatedAt();
+    if (timeEl && at) {
+      timeEl.setAttribute('datetime', at.raw);
+      timeEl.textContent = `${at.y} 年 ${+at.mo} 月 ${+at.d} 日`;
+    } else if (timeEl && y) {
       timeEl.setAttribute('datetime', latest.date);
       timeEl.textContent = `${y} 年 ${m} 月 ${d} 日`;
     }
@@ -2326,7 +2345,14 @@
   try {
     localStorage.setItem(KEY + '.probe', '1');
     localStorage.removeItem(KEY + '.probe');
-    $('save-state').textContent = startupWarning ? '⚠ 進度讀取異常' : '✓ 本機保存已就緒';
+    // 還沒有任何收藏進度（新裝置第一次進來）時顯示「尚未開始記錄」，避免誤以為已經存了東西
+    const hasProgress =
+      Object.keys(state.done).length || Object.keys(state.achievements).length || state.pets.length;
+    $('save-state').textContent = startupWarning
+      ? '⚠ 進度讀取異常'
+      : hasProgress
+        ? '✓ 本機保存已就緒'
+        : '尚未開始記錄';
   } catch {
     storageAvailable = false;
     $('save-state').textContent = '⚠ 無法保存，請匯出備份';

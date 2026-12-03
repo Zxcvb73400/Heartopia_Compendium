@@ -17,8 +17,8 @@
   },
   "妙想經營季": {
     "activityType": "潮流季",
-    "startsAt": "2026-12-12T05:59:00+08:00",
-    "endsAt": "2026-12-12T05:59:00+08:00",
+    "startsAt": "2026-12-19T05:59:00+08:00",
+    "endsAt": "2027-01-30T05:59:00+08:00",
     "outsideAvailable": false,
     "tokenName": "潮流幣",
     "requiresActivityStation": true

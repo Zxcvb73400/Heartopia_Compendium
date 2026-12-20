@@ -890,6 +890,82 @@
       "cost": 30,
       "limited": true,
       "aliases": []
+    },
+    {
+      "name": "青花菜",
+      "cost": 10,
+      "limited": true,
+      "aliases": []
+    },
+    {
+      "name": "精選橄欖油",
+      "cost": 100,
+      "limited": true,
+      "aliases": []
+    },
+    {
+      "name": "卡布里沙拉",
+      "cost": 340,
+      "limited": true,
+      "aliases": [],
+      "subDish": true
+    },
+    {
+      "name": "法式燉牛肉",
+      "cost": 560,
+      "limited": true,
+      "aliases": [],
+      "subDish": true
+    },
+    {
+      "name": "南瓜蒙布朗",
+      "cost": 410,
+      "limited": true,
+      "aliases": [],
+      "subDish": true
+    },
+    {
+      "name": "任意紅茶熱飲",
+      "cost": 640,
+      "limited": true,
+      "aliases": [],
+      "subDish": true,
+      "options": ["水果紅茶熱飲", "橘子紅茶熱飲", "莓果紅茶熱飲", "蘋果紅茶熱飲"]
+    },
+    {
+      "name": "草莓果醬",
+      "cost": 1580,
+      "limited": false,
+      "aliases": [],
+      "subDish": true
+    },
+    {
+      "name": "鳳梨醬",
+      "cost": 280,
+      "limited": false,
+      "aliases": [],
+      "subDish": true
+    },
+    {
+      "name": "葡萄醬",
+      "cost": 2020,
+      "limited": false,
+      "aliases": [],
+      "subDish": true
+    },
+    {
+      "name": "任意吉拿棒食材",
+      "cost": 250,
+      "limited": true,
+      "aliases": [],
+      "options": ["巧克力醬", "抹茶粉", "草莓果醬", "鳳梨醬", "葡萄醬"]
+    },
+    {
+      "name": "任意可麗餅食材",
+      "cost": 0,
+      "limited": true,
+      "aliases": [],
+      "options": ["抹茶粉", "可可豆", "橘子", "草莓"]
     }
   ],
   "limitedMaterials": [
@@ -937,6 +1013,14 @@
     "野芥菜",
     "藍藻粉",
     "扇貝",
-    "楊桃"
+    "楊桃",
+    "青花菜",
+    "精選橄欖油",
+    "卡布里沙拉",
+    "法式燉牛肉",
+    "南瓜蒙布朗",
+    "任意紅茶熱飲",
+    "任意吉拿棒食材",
+    "任意可麗餅食材"
   ]
 }

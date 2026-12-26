@@ -6,9 +6,9 @@
  *   2. 用 JournalCore（journal-core.js）做篩選、排序、活動判斷
  *   3. 把結果渲染成畫面，並綁定使用者操作
  *
- * 載入順序（index.html 底部）：journal-core.js → data-loader.js → app.js
+ * 載入順序（classic.html 底部）：journal-core.js → data-loader.js → ui/classic.js、daily.js、redeem.js、expiring.js → app.js
  * ===================================================================== */
-// 手機版漢堡選單：不等資料載入就先綁定（原本是 index.html 的內嵌程式，搬到這裡以符合 CSP）
+// 手機版漢堡選單：不等資料載入就先綁定
 (() => {
   const button = document.querySelector('.menu-toggle'),
     sidebar = document.getElementById('sidebar');
@@ -29,7 +29,6 @@
   const DATA = await AtlasData.loadOrShowError();
   if (!DATA) return;
   document.body.classList.add('is-ready');
-  // 活動暫時不顯示；完整資料用於保存與還原收藏紀錄。
   /* ----------------------------------------------------------------
    * 資料整理：套用活動檔期、食材目錄、已下架項目
    * ---------------------------------------------------------------- */
@@ -120,10 +119,6 @@
   }
   function calcRenderMaterials(item, slot) {
     const host = $('calc-materials-' + slot);
-    if (!item) {
-      host.innerHTML = '';
-      return;
-    }
     const stats = calcStats(item);
     if (!stats.rows.length) {
       host.innerHTML =
@@ -181,7 +176,7 @@
         '<button class="button calc-add-material-button" type="button" data-calc-add-material>加入</button></div>';
     card.innerHTML =
       `<header class="calc-card-heading"><span class="calc-recipe-badge ${index ? 'calc-recipe-badge-b' : ''}">${letter} · 料理</span>` +
-      `<h2>${esc(item.name)}</h2></header><div id="calc-materials-${slot}"></div>${entry}` +
+      `<h2>${item.custom ? `<input type="text" class="calc-rename" maxlength="20" data-calc-rename="${esc(item.id)}" value="${esc(item.name)}" aria-label="自訂料理名稱">` : esc(item.name)}</h2></header><div id="calc-materials-${slot}"></div>${entry}` +
       `<div id="calc-summary-${slot}"></div><div id="calc-stars-${slot}"></div>`;
     const grid = $('calc-recipe-grid');
     grid.appendChild(card);
@@ -199,6 +194,27 @@
         })
         .join('')}</tbody></table></div>`;
   }
+  // 從料理詳情加入計算機：放進第一個空欄位，沒有空欄位就新增一欄
+  function calcAddFromAtlas(id) {
+    const item = ITEMS.find(x => x.id === id);
+    if (!item) return;
+    const inputs = () => [...calcDishOptions.values()];
+    if (inputs().some(x => x.dataset.dishId === id)) toast(`「${item.name}」已經在比較表中`);
+    else {
+      let input = inputs().find(x => !x.dataset.dishId && !x.value.trim());
+      if (!input && calcDishOptions.size < 6) {
+        calcAddDish();
+        input = inputs().pop();
+      }
+      if (input) {
+        input.value = item.name;
+        input.dataset.dishId = id;
+        calcUpdate();
+      } else toast('已達 6 道上限');
+    }
+    showPanel('calculator');
+    window.scrollTo(0, 0);
+  }
   function calcUpdate() {
     const selected = [...document.querySelectorAll('.calc-dish-select')]
         .map(s => ITEMS.find(x => x.id === s.dataset.dishId) || calcCustomDishes.get(s.dataset.dishId))
@@ -212,6 +228,13 @@
     $('calc-compare-section').hidden = selected.length < 2;
     if (selected.length > 1) {
       const prices = selected.map(item => ({ item, stats: calcStats(item) }));
+      // 所有料理、所有星級裡利潤最高的一格
+      let best = null;
+      for (const { item, stats } of prices)
+        for (const st of calcStarPrices(item)) {
+          const value = calcProfit(item, st, stats);
+          if (Number.isFinite(value) && (!best || value > best.value)) best = { value, item, star: st.star };
+        }
       $('calc-comparison').innerHTML =
         `<div class="calc-table-scroll"><table class="calc-comparison-table"><thead><tr><th>料理</th><th>每份成本</th>${[1, 2, 3, 4, 5].map(star => `<th>${star}星利潤</th>`).join('')}</tr></thead><tbody>${prices
           .map(
@@ -222,13 +245,13 @@
                 .map(star => {
                   const st = calcStarPrices(item).find(x => x.star === star),
                     profit = calcProfit(item, st, stats);
-                  return `<td class="${profit === 'X' ? '' : profit >= 0 ? 'calc-positive' : 'calc-negative'}">${calcMoney(profit)}</td>`;
+                  return `<td class="${best && best.item === item && best.star === star ? 'calc-best' : profit === 'X' ? '' : profit >= 0 ? 'calc-positive' : 'calc-negative'}">${calcMoney(profit)}</td>`;
                 })
                 .join('')}</tr>`,
           )
           .join(
             '',
-          )}</tbody></table></div><p class="calc-note">比較每道料理的每份成本與各星級利潤。售價明細請見上方料理卡片。</p>`;
+          )}</tbody></table></div>${best ? `<p class="calc-best-note">🏆 最高利潤：${esc(best.item.name)} ★${best.star}（${calcMoney(best.value)}）</p>` : ''}<p class="calc-note">比較每道料理的每份成本與各星級利潤。售價明細請見上方料理卡片。</p>`;
     }
     const missing = [...new Set(selected.flatMap(item => calcStats(item).missing))];
     $('calc-missing').textContent = missing.length
@@ -297,7 +320,8 @@
     calcAddDish();
     $('calc-add-dish').addEventListener('click', calcAddDish);
     $('calc-dish-slots').addEventListener('focusin', e => {
-      if (e.target.matches('.calc-dish-select')) {
+      // 清單已打開就不重設：切回視窗時會再觸發一次 focusin，重設後會點到別的料理
+      if (e.target.matches('.calc-dish-select') && e.target.closest('.calc-dish-picker').querySelector('.calc-dish-results').hidden) {
         e.target.select();
         calcShowDishOptions(e.target, '');
       }
@@ -330,9 +354,17 @@
         document.querySelectorAll('.calc-dish-results').forEach(x => (x.hidden = true));
     });
     $('calculator-view').addEventListener('change', e => {
+      const renamed = calcCustomDishes.get(e.target.dataset.calcRename);
+      if (renamed) {
+        renamed.name = e.target.value.trim() || renamed.name;
+        const input = [...calcDishOptions.values()].find(x => x.dataset.dishId === renamed.id);
+        if (input) input.value = renamed.name;
+        calcUpdate();
+        return;
+      }
       const field = e.target.dataset.calcField;
       if (field === 'price')
-        calcPriceOverrides.set(e.target.dataset.calcName, e.target.value === '' ? 0 : Number(e.target.value));
+        calcPriceOverrides.set(e.target.dataset.calcName, Math.max(0, Number(e.target.value) || 0));
       if (field === 'qty') {
         const item =
           ITEMS.find(x => x.id === e.target.dataset.calcDish) ||
@@ -358,6 +390,10 @@
             calcCustomDishes.get(card.dataset.calcDishId),
           field = card.querySelector('.calc-add-material'),
           name = field.value.trim();
+        if (item && name && calcIngredients(item).some(row => row.name === name)) {
+          toast('「' + name + '」已經在這道料理裡');
+          return;
+        }
         if (item && name) {
           calcSyncMaterialPrice(field);
           const qtyField = card.querySelector('.calc-new-material-qty'),
@@ -385,10 +421,11 @@
     });
   }
   /* ----------------------------------------------------------------
-   * 獨立頁面（成本計算機、成就、寵物）：與圖鑑表格分開顯示
+   * 獨立頁面（成本計算機、成就、寵物、兌換碼、活動）：與圖鑑表格分開顯示
    * ---------------------------------------------------------------- */
-  const PANELS = ['calculator', 'achievements', 'pets'];
+  const PANELS = ['calculator', 'achievements', 'pets', 'redeem', 'event', 'expiring'];
   function setNavActive(button, active) {
+    if (!button) return; // 活動頁、即將到期頁沒有側欄按鈕
     button.classList.toggle('active', active);
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -411,7 +448,9 @@
     }
     if (name === 'achievements') renderAchievements();
     if (name === 'pets') renderPets();
-    rememberView(name);
+    if (name === 'event') renderEvent();
+    else if (name === 'expiring') Expiring.render();
+    else rememberView(name);
   }
   function showCalculator() {
     showPanel('calculator');
@@ -451,27 +490,37 @@
     '<path d="M8 4h8v5a4 4 0 0 1-8 0Z"/><path d="M8 6H5a3 3 0 0 0 3 4m8-4h3a3 3 0 0 1-3 4M12 13v4m-4 3h8l-1-3H9Z"/>';
   paths.pets =
     '<ellipse cx="12" cy="16" rx="4.5" ry="3.8"/><circle cx="6" cy="10.5" r="1.8"/><circle cx="18" cy="10.5" r="1.8"/><circle cx="9.3" cy="6.5" r="1.8"/><circle cx="14.7" cy="6.5" r="1.8"/>';
-  for (const p of ['achievements', 'pets']) {
+  // 兌換碼：禮物盒
+  paths.redeem =
+    '<rect x="4" y="11" width="16" height="9.5" rx="1"/><path d="M3 7.5h18V11H3ZM12 7.5v13M12 7.5C9 7.5 7 6.5 7 4.8 7 2.5 11 2.5 12 7.5Zm0 0c3 0 5-1 5-2.7 0-2.3-4-2.3-5 2.7Z"/>';
+  for (const p of ['achievements', 'pets', 'redeem']) {
     $('nav-' + p).querySelector('.nav-icon').innerHTML = icon(p);
     $(p + '-icon').innerHTML = icon(p);
   }
   const meta = {
-    fish: { name: '魚類', desc: '河流、湖泊與海洋裡，等待上鉤的五星。' },
-    bugs: { name: '蟲類', desc: '走進花田與森林，尋找小小的五星蹤跡。' },
-    birds: { name: '鳥類', desc: '抬頭看一看，記錄最美的五星身影。' },
-    plants: { name: '園藝', desc: '紀錄作物與花卉，每種花的所有已知花色分別勾選。' },
-    dishes: { name: '料理', desc: '把喜歡的食譜，做成一道道五星料理。' },
+    fish: { name: '魚類' },
+    bugs: { name: '蟲類' },
+    birds: { name: '鳥類' },
+    plants: { name: '園藝' },
+    dishes: { name: '料理' },
   };
   let state = JournalCore.sanitizeState({}, ALL_ITEMS, RETIRED_ITEM_IDS),
     storageAvailable = true,
     startupWarning = '',
+    saveLocked = false, // 存檔讀不懂時停止寫入，避免蓋掉玩家紀錄；匯入備份後恢復
+    savedText = null, // 這個分頁上次讀到或寫入的存檔內容
     pendingImport = null;
   try {
-    const saved = localStorage.getItem(KEY);
-    if (saved) state = JournalCore.sanitizeState(JSON.parse(saved), ALL_ITEMS, RETIRED_ITEM_IDS);
-  } catch (e) {
-    storageAvailable = false;
-    startupWarning = '無法讀取本機進度。請匯入備份，並確認瀏覽器允許儲存。';
+    savedText = localStorage.getItem(KEY);
+    const loaded = JournalCore.loadSaved(savedText, ALL_ITEMS, RETIRED_ITEM_IDS);
+    state = loaded.state;
+    if (loaded.damaged) {
+      storageAvailable = false;
+      saveLocked = true;
+      startupWarning = loaded.damaged;
+    }
+  } catch {
+    storageAvailable = false; // 瀏覽器不允許本機儲存，下方開站檢查會提示
   }
   // 開啟或重新整理時回到上次瀏覽的頁面；篩選沿用上次的設定，
   // 只有時段改回現在的時段、搜尋文字清空。勾選進度（state.done）不受影響。
@@ -484,7 +533,7 @@
   let initialView = 'home';
   try {
     const savedView = localStorage.getItem(KEY + '.view');
-    if (PANELS.includes(savedView) || JournalCore.categories.includes(savedView))
+    if ((PANELS.includes(savedView) && !['event', 'expiring'].includes(savedView)) || JournalCore.categories.includes(savedView))
       initialView = savedView;
   } catch {
     // 瀏覽器不允許本機儲存時，仍可正常使用網站並從首頁開始。
@@ -492,6 +541,7 @@
   if (JournalCore.categories.includes(initialView)) state.active = initialView;
   let homeVisible = initialView === 'home';
   const openFlowers = new Set();
+  let eventName = ''; // 活動頁目前顯示的活動
   let toastTimer;
   /* ----------------------------------------------------------------
    * 提示訊息、自動存檔、切換頁面
@@ -502,10 +552,41 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => ($('toast').hidden = true), 4800);
   }
-  function save() {
-    updateBackupStatus();
+  function lockSave(reason) {
+    storageAvailable = false;
+    saveLocked = true;
+    startupWarning = reason;
+    $('save-state').textContent = '⚠ 進度讀取異常';
+    toast(reason);
+  }
+  // 其他分頁剛存、還沒同步過來的紀錄先併進來，才不會互相蓋掉；存檔壞掉時停止寫入
+  function pullSaved() {
+    let text = null;
     try {
-      localStorage.setItem(KEY, JSON.stringify(state));
+      text = localStorage.getItem(KEY);
+    } catch {}
+    if (text === savedText) return true;
+    const damaged = JournalCore.mergeSaved(text, savedProgressKey, state, ALL_ITEMS, RETIRED_ITEM_IDS);
+    if (damaged) lockSave(damaged);
+    return !damaged;
+  }
+  // replace：匯入備份時直接寫入，不再併入目前的存檔
+  function save(replace = false) {
+    if (!saveLocked && !replace && !pullSaved()) return;
+    updateBackupStatus();
+    if (saveLocked) {
+      // 只有收藏進度變了才提醒，換分類、改篩選不算
+      const key = progressKey();
+      if (key !== savedProgressKey) {
+        savedProgressKey = key;
+        toast(startupWarning);
+      }
+      return;
+    }
+    try {
+      const text = JSON.stringify(state);
+      localStorage.setItem(KEY, text);
+      savedText = text;
       storageAvailable = true;
       const key = progressKey();
       if (key !== savedProgressKey) {
@@ -547,6 +628,7 @@
       else b.removeAttribute('aria-current');
     }
     rememberView(home ? 'home' : state.active);
+    if (home) Daily.render();
   }
   /* ----------------------------------------------------------------
    * 首頁與整體進度
@@ -585,7 +667,9 @@
       `<button class="home-card home-card-panel" data-home-panel="achievements"><span class="home-card-title">${icon('achievements')}成就</span><strong>${achievementStats().done}</strong><small> / ${achievementStats().total} · 不計入總進度</small></button>` +
       `<button class="home-card home-card-panel" data-home-panel="pets"><span class="home-card-title">${icon('pets')}寵物</span><strong>${state.pets.length}</strong><small> 隻 · 飲食紀錄</small></button>` +
       // 成本計算機入口固定放在最後
-      `<button class="home-card home-card-calculator" data-home-panel="calculator"><span class="home-card-title">${icon('calculator')}成本計算機</span><strong>試算</strong><small> · 料理材料與利潤</small></button>`;
+      `<button class="home-card home-card-calculator" data-home-panel="calculator"><span class="home-card-title">${icon('calculator')}成本計算機</span><strong>試算</strong><small> · 料理材料與利潤</small></button>` +
+      '<div id="codeNote"></div>';
+    Redeem.renderNote();
     const panel = openPanel();
     if (panel) showPanel(panel);
     else showView(homeVisible);
@@ -608,7 +692,6 @@
     $('total-done').textContent = done;
     $('total-count').textContent = `/ ${total}`;
     $('total-percent').textContent = pct + '%';
-    $('total-ring').style.setProperty('--progress', pct + '%');
     for (const c of JournalCore.categories) {
       const all = trackable.filter(i => i.category === c),
         n = all.filter(isComplete).length;
@@ -661,6 +744,8 @@
     $('cookable-only').checked = f.cookableOnly;
     $('craftable-filter').hidden = c !== 'dishes';
     syncCraftableBox(f);
+    $('event-first-filter').hidden = !hasCurrentEvent(c);
+    $('event-first').checked = f.eventFirst;
     $('bird-five-star').hidden = c !== 'birds';
     $('bird-five-star-note').hidden = c !== 'birds';
     $('five-star-only').checked = f.fiveStarOnly;
@@ -726,13 +811,6 @@
         .join(' / ') || '來源未提供'
     );
   }
-  function locationDetails(item) {
-    const locations = locationSummary(item)
-      .split(/[／/]/)
-      .map(value => value.trim())
-      .filter(Boolean);
-    return '<h4>出沒地點</h4><div class="info-text">' + locations.map(esc).join('<br>') + '</div>';
-  }
   function bugLocationLines(item) {
     const places = locationSummary(item)
       .split(/[／/]/)
@@ -744,7 +822,7 @@
     const schedule = DATA.activitySchedules?.[i.eventName] || i.eventSchedule || {};
     const activityType = String(schedule.activityType || '').trim();
     if (activityType === '聯動')
-      return { label: '', amount: null, applicable: false };
+      return { label: '', amount: null };
 
     const configured = String(schedule.tokenName || '').trim();
     const defaultLabel = activityType === '潮流季' ? '潮流幣' : '慶典幣';
@@ -755,17 +833,10 @@
     const value = key ? raw[key] : undefined;
     const known =
       value !== null && value !== undefined && String(value).trim() !== '' && Number.isFinite(Number(value));
-    const hasAny = [1, 2, 3, 4, 5].some(s =>
-      ['活動代幣', label, '慶典幣', '潮流幣'].some(token => {
-        const value = raw[s + '星' + token];
-        return value !== undefined && value !== null && value !== '';
-      }),
-    );
     return {
       label,
       amount: known ? Number(value) : null,
       notApplicable: value === 'N/A',
-      applicable: Boolean(i.eventName || configured || activityType || hasAny),
     };
   }
   function dishCurrencySummary(i, star) {
@@ -823,11 +894,11 @@
   function gardenNameCell(g, open, panel, typeLabel) {
     return (
       `<td><button class="flower-toggle item-name" data-flower="${g.id}" aria-expanded="${open}" aria-controls="${panel}">${esc(g.name)}</button>` +
-      `<div class="item-meta"><span class="badge ${typeLabel === '花卉' ? 'type-flower' : 'type-crop'}">${typeLabel}</span> <span class="badge ${JournalCore.kindClass(g)}">${esc(JournalCore.kindLabel(g))}</span></div></td>`
+      `<div class="item-meta"><span class="badge ${typeLabel === '花卉' ? 'type-flower' : 'type-crop'}">${typeLabel}</span> ${kindBadge(g)}${acquisitionBadge({ category: 'plants', kind: g.kind })}</div></td>`
     );
   }
   function levelCell(item) {
-    return `<td><span class="level-badge">${item.level === null ? '未知' : 'Lv. ' + item.level}</span></td>`;
+    return `<td><span class="level-badge">${item.level === null ? '未知' : item.level + ' 等'}</span></td>`;
   }
   function gardenToggleCell(g, open, panel, what) {
     return `<td><button class="row-detail" data-flower="${g.id}" aria-expanded="${open}" aria-controls="${panel}" aria-label="${open ? '收起' : '展開'}${esc(g.name)}${what}">${open ? '收起 −' : '展開 ＋'}</button></td>`;
@@ -861,25 +932,31 @@
   function renderFlower(g) {
     const open = openFlowers.has(g.id),
       panel = 'flower-' + g.id;
+    // 花色資料還沒有的花卉不能勾選，沒有的資料一律寫「未知」
+    const raw = g.trackable ? g.raw : Object.fromEntries(Object.entries(g.raw).map(([k, v]) => [k, String(v ?? 'N/A').startsWith('N/A') ? '未知' : v]));
     const check =
       `<td><label class="check-label" title="勾選或取消${esc(g.name)}的全部花色">` +
       `<input type="checkbox" data-complete-flower="${g.id}" aria-label="${esc(g.name)}全部花色" ${g.complete ? 'checked' : ''} ${g.trackable ? '' : 'disabled'}>` +
       '<span aria-hidden="true">✓</span></label></td>';
-    const progress = g.trackable ? `${g.collected} / ${g.colors.length} 花色${g.complete ? ' · 已完成' : ''}` : '花色待確認';
+    const progress = g.trackable ? `${g.collected} / ${g.colors.length} 花色${g.complete ? ' · 已完成' : ''}` : '花色未知';
     const row =
       `<tr class="item ${g.complete ? 'complete' : ''}" data-item="${g.id}">${check}${gardenNameCell(g, open, panel, '花卉')}${levelCell(g)}` +
-      `<td>${line(progress)}</td><td>${line(g.raw['生長週期'] || '未知')}</td>${gardenToggleCell(g, open, panel, '花色')}</tr>`;
+      `<td>${line(progress)}</td><td>${line(raw['生長週期'] || '未知')}</td>${gardenToggleCell(g, open, panel, '花色')}</tr>`;
     const seedCost = g.raw['種子價格'] !== '' && g.raw['種子價格'] != null ? `<h4>成本</h4>${gardenPriceRow(g.raw, ['種子價格'])}` : '';
     const detail =
       `<tr class="detail-row" id="${panel}" ${open ? '' : 'hidden'}><td colspan="6"><strong>${esc(g.name)} · 花色收集</strong>` +
-      `<div class="flower-colors">${g.colors.map(flowerColorCard).join('')}</div>` +
-      `${g.trackable ? '' : '<span class="info-text">來源尚未提供花色，暫不列入完成統計。</span>'}` +
-      `${seedCost}<h4>星級售價</h4>${gardenPriceRow(g.raw)}${eventDetails(g)}</td></tr>`;
+      `${g.trackable ? `<div class="flower-colors">${g.colors.map(flowerColorCard).join('')}</div>` : line('花色未知')}` +
+      `${seedCost}<h4>星級售價</h4>${gardenPriceRow(raw)}${eventDetails(g)}</td></tr>`;
     // 兩列之間保留原本的換行與縮排（畫面輸出與拆分前完全相同）
     return row + '\n      ' + detail;
   }
+  // 依材料排序的方向（1 升冪、-1 降冪、0 不用）；只在這次瀏覽有效，不存進篩選
+  let materialSort = 0;
   function sortHeader(label, key, prefix = '') {
-    const value = state.filters[state.active].sort,
+    const value =
+        materialSort && state.active === 'dishes'
+          ? materialSort > 0 ? 'material' : 'material-desc'
+          : state.filters[state.active].sort,
       active = value === key || value === key + '-asc' || value === key + '-desc',
       desc = active && value.endsWith('-desc');
     const next = active && !desc ? '降冪' : '升冪';
@@ -938,6 +1015,8 @@
   function dishEconomics(i) {
     const e = i.economics;
     if (!e) return line('成本待確認');
+    // 「詭異的」料理沒有配方，成本和利潤都不會有，只留說明
+    if (JournalCore.excludesProfit(i)) return e.costNote ? `<p class="dish-cost-note">${esc(e.costNote)}</p>` : '';
     // 用到子料理時，提示子料理是以 1 星售價計入成本
     const subDishes = Object.keys(i.ingredients || {}).filter(name => MATERIAL_BY_NAME.get(name)?.subDish === true);
     // 子料理材料明細：每道子料理的材料成本（以材料目錄單價統計），僅供參考，不計入本料理成本
@@ -966,11 +1045,10 @@
       (e.missing.length ? `<p class="dish-cost-note">缺少單價：${esc(e.missing.join('、'))}</p>` : '');
     return subDishNote + table + notes;
   }
-  // 料理價格表的一列：星級、成本、售價、利潤（虧損標紅；不計利潤的料理顯示 X）
+  // 料理價格表的一列：星級、成本、售價、利潤（虧損標紅）
   function dishPriceRow(i, e, s) {
-    const excluded = JournalCore.excludesProfit(i);
-    const cls = excluded ? '' : Number.isFinite(s.profit) && s.profit < 0 ? 'loss' : 'gain';
-    const profit = excluded ? 'X' : (Number.isFinite(s.profit) && s.profit > 0 ? '+' : '') + money(s.profit);
+    const cls = Number.isFinite(s.profit) && s.profit < 0 ? 'loss' : 'gain';
+    const profit = (Number.isFinite(s.profit) && s.profit > 0 ? '+' : '') + money(s.profit);
     return `<tr><th scope="row">${s.star} 星</th><td>${money(e.cost)}</td><td>${money(s.price)}</td><td class="${cls}">${profit}</td></tr>`;
   }
   /* ----------------------------------------------------------------
@@ -978,13 +1056,13 @@
    * ---------------------------------------------------------------- */
   // 表頭：可排序的欄位用 sortHeader()
   function listHeader(c, f, habitat) {
-    const third = habitat ? sortHeader('出沒地點', 'location') : `<th>${c === 'plants' ? '花色・生長' : '所需食材'}</th>`;
+    const third = habitat ? sortHeader('出沒地點', 'location') : sortHeader('所需食材', 'material');
     const fourth =
       c === 'dishes'
         ? sortHeader(`${Number(f.profitStar || 1)} 星利潤`, 'profit') + sortHeader('金額', 'price')
-        : `<th>${habitat ? '時段・天氣' : '花色資料'}</th>`;
+        : '<th>時段・天氣</th>';
     return (
-      `<tr><th>${c === 'plants' ? '收集' : '五星'}</th>${sortHeader(meta[c].name + '名稱', 'name')}${sortHeader('等級', 'level')}` +
+      `<tr><th>五星</th>${sortHeader(meta[c].name + '名稱', 'name')}${sortHeader('等級', 'level')}` +
       `${third}${fourth}<th>詳情</th></tr>`
     );
   }
@@ -996,27 +1074,21 @@
         .join('') || '天氣未知';
     return line(i.times.length === 4 ? '全天' : i.times.join(' / ') || '時段未知') + `<div class="weather-symbols">${weather}</div>`;
   }
-  // 列表第 4、5 欄：info（地點／花色／食材）與 extra（時段天氣／售價／利潤）
+  // 列表第 4、5 欄：info（地點／食材）與 extra（時段天氣／利潤）
   function rowColumns(i, c, f, habitat) {
     let info = '',
       extra = '';
     if (habitat) {
       info = c === 'bugs' ? bugLocationLines(i) : line(locationSummary(i));
       if (c === 'fish') info += `<span class="number">魚影：${esc(i.raw['魚影大小'] || '未知')}</span>`;
-      if (c === 'birds') info += `<span class="number">完美距離：${esc(i.raw['完美距離'] || '未知')}</span>`;
       extra = habitatTimes(i);
-    } else if (c === 'plants') {
-      const price = i.raw[(i.stars?.[0] || 5) + '星'];
-      info =
-        line(i.color === '待確認' ? '花色待確認' : i.color + ' · ' + i.stars.join('/') + '星') +
-        `<span class="number">生長：${esc(i.raw['生長週期'] || '未知')}</span>`;
-      extra = line('售價：' + (price === 'N/A' ? '未知' : (price ?? '未知')));
     } else {
       info =
         Object.entries(i.ingredients)
           .map(([name, n]) => line(name + ' × ' + n))
           .join('') || line('來源未提供');
       info += `<span class="number">解鎖：${esc(i.raw['解鎖方式'] || '未知')}</span>`;
+      if (JournalCore.needsActivityStation(i) === true) info += '<div class="number">需限時料理台</div>';
       const star = Number(f.profitStar || 1),
         profit = i.economics?.stars.find(s => s.star === star)?.profit;
       const excluded = JournalCore.excludesProfit(i);
@@ -1034,41 +1106,47 @@
     }
     return { info, extra };
   }
-  // 名稱下方的徽章：收錄類型、限時材料、限時料理台、花色
-  function itemBadges(i, c) {
-    return (
-      `<span class="badge ${JournalCore.kindClass(i)}">${esc(JournalCore.kindLabel(i))}</span>` +
-      (c === 'dishes' && JournalCore.limitedIngredients(i, LIMITED_MATERIALS).length ? '<span class="badge limited">限時材料</span>' : '') +
-      (c === 'dishes' && JournalCore.needsActivityStation(i) === true
-        ? '<span class="badge station" title="需要活動限定料理台，活動結束後無法製作">限時料理台</span>'
-        : '') +
-      (i.color ? `<span class="badge ${i.trackable ? 'color' : 'unknown'}">${esc(i.color)}</span>` : '')
-    );
+  // 取得分類徽章：活動限定／限時材料／限時解鎖
+  // 活動名稱可點，前往活動頁（活動頁自己就不用）
+  let inEventPage = false;
+  function kindBadge(i) {
+    const cls = `badge ${JournalCore.kindClass(i)}`,
+      label = esc(JournalCore.kindLabel(i));
+    return i.eventName && !inEventPage
+      ? `<button type="button" class="${cls}" data-open-event="${esc(i.eventName)}" title="前往活動頁：${esc(i.eventName)}">${label} →</button>`
+      : `<span class="${cls}">${label}</span>`;
+  }
+  function acquisitionBadge(i) {
+    const flag = JournalCore.acquisition(i, LIMITED_MATERIALS);
+    return flag ? ` <span class="badge limited" title="${JournalCore.ACQUISITION[flag]}">${flag}</span>` : '';
+  }
+  // 名稱下方的徽章：收錄類型、取得分類
+  function itemBadges(i) {
+    return kindBadge(i) + acquisitionBadge(i);
   }
   // 勾選欄：不能收集的項目停用並說明原因
-  function itemCheckCell(i, c, fullname) {
+  function itemCheckCell(i) {
     const disabled = i.trackable
       ? ''
       : i.displayOnly
         ? 'disabled title="僅供展示，不列入收集"'
-        : 'disabled title="來源花色尚待確認"';
-    return `<td><label class="check-label"><input type="checkbox" data-check="${i.id}" aria-label="${esc(fullname)} ${c === 'plants' ? '已收集此花色' : '已取得五星'}" ${state.done[i.id] ? 'checked' : ''} ${disabled}><span aria-hidden="true">✓</span></label></td>`;
+        : 'disabled title="花色未知"';
+    return `<td><label class="check-label"><input type="checkbox" data-check="${i.id}" aria-label="${esc(i.name)} 已取得五星" ${state.done[i.id] ? 'checked' : ''} ${disabled}><span aria-hidden="true">✓</span></label></td>`;
   }
   function renderItemRow(i, c, f, habitat) {
     const { info, extra } = rowColumns(i, c, f, habitat);
-    const fullname = i.name + (i.color ? '・' + i.color : '');
     const currency = c === 'dishes' ? `<td class="dish-currency-cell">${dishCurrencySummary(i, Number(f.profitStar || 1))}</td>` : '';
     return (
-      `<tr class="item ${state.done[i.id] ? 'complete' : ''}" data-item="${i.id}">${itemCheckCell(i, c, fullname)}` +
-      `<td><span class="item-name">${esc(i.name)}</span><div class="item-meta">${itemBadges(i, c)}</div></td>` +
+      `<tr class="item ${state.done[i.id] ? 'complete' : ''}" data-item="${i.id}">${itemCheckCell(i)}` +
+      `<td><span class="item-name">${esc(i.name)}</span><div class="item-meta">${itemBadges(i)}</div></td>` +
       `${levelCell(i)}<td>${info}</td><td>${extra}</td>${currency}` +
-      `<td><button class="row-detail" data-detail="${i.id}" aria-label="查看${esc(fullname)}資料" aria-expanded="false">${c === 'dishes' ? '詳情 ＋' : '資料 ＋'}</button></td></tr>`
+      `<td><button class="row-detail" data-detail="${i.id}" aria-label="查看${esc(i.name)}資料" aria-expanded="false">${c === 'dishes' ? '詳情 ＋' : '資料 ＋'}</button></td></tr>`
     );
   }
   function renderRows() {
     $('dish-number-sort').setAttribute(
       'aria-pressed',
-      String(state.active === 'dishes' && state.filters.dishes.sort === 'number'),
+      String(state.active === 'dishes' && !materialSort && state.filters.dishes.sort === 'number'),
     );
     renderFilterSummary();
     document.querySelectorAll('[data-status]').forEach(b => {
@@ -1084,15 +1162,23 @@
       f = state.filters[c],
       group = ITEMS.filter(i => i.category === c),
       visible = JournalCore.filterItems(group, f, state.done, LIMITED_MATERIALS);
+    if (c === 'dishes' && materialSort) {
+      const text = i => Object.keys(i.ingredients || {}).join(''),
+        last = i => (JournalCore.excludesProfit(i) ? 1 : 0),
+        first = i => (f.eventFirst && JournalCore.isCurrentEvent(i) ? 0 : 1);
+      visible.sort(
+        (a, b) =>
+          last(a) - last(b) ||
+          first(a) - first(b) ||
+          text(a).localeCompare(text(b), 'zh-Hant') * materialSort ||
+          JournalCore.compareItems(a, b, { sort: 'number' }),
+      );
+    }
     const habitat = ['fish', 'bugs', 'birds'].includes(c),
       pending = visible.filter(i => !i.trackable && !i.displayOnly).length;
-    document.querySelectorAll('[data-status]').forEach(b => {
-      b.classList.toggle('active', b.dataset.status === f.status);
-      b.setAttribute('aria-pressed', String(b.dataset.status === f.status));
-    });
     $('result-count').textContent = `顯示 ${visible.length} 項`;
     $('result-note').textContent =
-      `${visible.filter(i => state.done[i.id]).length} 項已完成${pending ? ' · ' + pending + ' 項資料待確認' : ''}`;
+      `${visible.filter(i => state.done[i.id]).length} 項已完成${pending ? ' · ' + pending + ' 項資料未知' : ''}`;
     $('thead').innerHTML = listHeader(c, f, habitat);
     $('rows').innerHTML = visible.map(i => renderItemRow(i, c, f, habitat)).join('');
     renderEmptyState(visible.length);
@@ -1107,9 +1193,10 @@
     .join('');
   $('level').innerHTML =
     '<option value="all">不限等級</option>' +
-    Array.from({ length: 14 }, (_, i) => `<option value="${i + 1}">Lv. ${i + 1}</option>`).join('');
+    Array.from({ length: 14 }, (_, i) => `<option value="${i + 1}">${i + 1} 等</option>`).join('');
   $('dish-number-sort').addEventListener('click', () => {
     state.filters.dishes.sort = 'number';
+    materialSort = 0;
     save();
     renderRows();
   });
@@ -1118,6 +1205,12 @@
     if (!button) return;
     const key = button.dataset.sort,
       f = state.filters[state.active];
+    if (key === 'material') {
+      materialSort = materialSort > 0 ? -1 : 1;
+      renderRows();
+      $('thead').querySelector('[data-sort="material"]')?.focus({ preventScroll: true });
+      return;
+    }
     if (
       !['name', 'level', 'profit', 'price', 'location', 'growth'].includes(key) ||
       (key === 'growth' && state.active !== 'plants') ||
@@ -1126,7 +1219,8 @@
     )
       return;
     const ascending = ['profit', 'price'].includes(key) ? key + '-asc' : key;
-    f.sort = f.sort === ascending ? key + '-desc' : ascending;
+    f.sort = f.sort === ascending && !(materialSort && state.active === 'dishes') ? key + '-desc' : ascending;
+    if (state.active === 'dishes') materialSort = 0;
     save();
     renderRows();
     $('thead')
@@ -1135,19 +1229,23 @@
   });
 
   // 換分類時沿用上一頁的共用篩選：收錄類型、可獲取、完成狀態；
-  // 愛好等級各分類分開記憶（例如釣魚 10 級、觀鳥 8 級），不跨頁同步；
+  // 愛好等級各分類分開記憶（例如釣魚 10 等、觀鳥 8 等），不跨頁同步；
   // 天氣與時段只在釣魚、捕蟲、觀鳥之間同步（園藝、烹飪沒有這兩項）
   const HABITAT = ['fish', 'bugs', 'birds'];
-  function switchCategory(next) {
+  // 從頂部搜尋跳過來時：列表搜尋框填的是項目名稱，另外記住當時輸入的字，換分類時帶過去
+  let jumped = { name: '', word: '' };
+  // keepSearch：在圖鑑列表裡換分類時沿用搜尋字；從首頁等其他頁進來則清空
+  function switchCategory(next, keepSearch = false) {
     const from = state.filters[state.active],
       to = state.filters[next];
     if (from && to && next !== state.active) {
-      // 搜尋文字不跨頁保留：換頁時兩邊都清空
+      const word = from.search && from.search === jumped.name ? jumped.word || from.search : from.search;
       from.search = '';
-      to.search = '';
+      to.search = keepSearch ? word : '';
       to.kind = [...from.kind];
       to.cookableOnly = from.cookableOnly;
       to.status = from.status;
+      to.eventFirst = from.eventFirst;
       if (HABITAT.includes(state.active) && HABITAT.includes(next)) {
         to.weather = from.weather;
         to.time = from.time;
@@ -1158,10 +1256,34 @@
   $('categories').addEventListener('click', e => {
     const b = e.target.closest('[data-category]');
     if (!b) return;
-    switchCategory(b.dataset.category);
+    const inList = !document.querySelector('.collection').hidden;
+    switchCategory(b.dataset.category, inList);
     showView(false);
     save();
     configureCategory();
+    // 名稱符合的項目被篩選擋住時，放寬到看得見（完成狀態維持使用者選的）
+    const filters = state.filters[state.active],
+      word = filters.search;
+    if (!inList || !word) return;
+    const named = ITEMS.filter(i => i.category === state.active && i.name.includes(word)),
+      shown = new Set([...document.querySelectorAll('#rows .item-name')].map(el => el.textContent.trim()));
+    if (named.every(i => shown.has(i.name))) return;
+    Object.assign(filters, {
+      level: 'all',
+      kind: ['日常', '當前活動', '過往活動'],
+      location: 'all',
+      plantType: 'all',
+      fiveStarOnly: false,
+      cookableOnly: false,
+      craftableOnly: false,
+    });
+    configureCategory();
+    // 還是看不到，表示是天氣、時段或完成狀態擋住
+    if (!$('empty').hidden) {
+      revealItem(named[0], word);
+      configureCategory();
+    }
+    save();
   });
   for (const key of ['level', 'weather', 'time', 'location', 'profitStar', 'plantType'])
     $(key).addEventListener('change', () => {
@@ -1176,9 +1298,10 @@
   function updateKindDropdown() {
     const selected = [...document.querySelectorAll('[data-kind-option]:checked')];
     $('kind-all').checked = selected.length === 3;
-    $('kind-toggle').textContent =
-      (selected.length === 3 ? '全部' : selected.length ? selected.map(x => x.value).join('、') : '未選擇') +
-      ' ▾';
+    $('kind-toggle').innerHTML =
+      '<span>' +
+      esc(selected.length === 3 ? '全部' : selected.length ? selected.map(x => x.value).join('、') : '未選擇') +
+      '</span><span class="arrow" aria-hidden="true">▾</span>';
   }
   $('kind-toggle').addEventListener('click', () => {
     const menu = $('kind-menu'),
@@ -1192,6 +1315,7 @@
           window.innerHeight - r.bottom < menuHeight + 12
             ? Math.max(8, r.top - menuHeight - 4)
             : r.bottom + 4;
+      menu.style.minWidth = r.width + 'px';
       menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
       menu.style.top = top + 'px';
     }
@@ -1242,6 +1366,13 @@
     save();
     renderRows();
   });
+  // 只影響排序：進行中活動的項目排最前面；這個分類沒有進行中活動時不顯示
+  const hasCurrentEvent = c => ITEMS.some(i => i.category === c && JournalCore.isCurrentEvent(i));
+  $('event-first').addEventListener('change', () => {
+    state.filters[state.active].eventFirst = $('event-first').checked;
+    save();
+    renderRows();
+  });
   $('search').addEventListener('input', () => {
     state.filters[state.active].search = $('search').value;
     save();
@@ -1257,6 +1388,7 @@
   });
   function clearFilters() {
     Object.assign(state.filters[state.active], {
+      eventFirst: false,
       search: '',
       level: 'all',
       kind: ['日常', '當前活動', '過往活動'],
@@ -1279,7 +1411,7 @@
       list = [];
     if (f.status !== 'all') list.push({ todo: '未完成', done: '已完成' }[f.status]);
     if (f.search) list.push('搜尋「' + f.search + '」');
-    if (f.level !== 'all') list.push(f.level + ' 級以下');
+    if (f.level !== 'all') list.push(f.level + ' 等以下');
     if (f.kind.length !== 3) list.push(f.kind.length ? f.kind.join('、') : '未選擇收錄類型');
     if (habitat && f.location !== 'all') list.push($('location').selectedOptions[0]?.textContent || f.location);
     if (c === 'plants' && f.plantType !== 'all') list.push({ flower: '花卉', crop: '作物' }[f.plantType]);
@@ -1309,7 +1441,7 @@
       habitat = ['fish', 'bugs', 'birds'].includes(c),
       parts = [];
     parts.push(
-      f.level === 'all' ? '不限等級' : f.level + ' 級以下',
+      f.level === 'all' ? '不限等級' : f.level + ' 等以下',
       f.kind.length === 3 ? '全部收錄類型' : f.kind.length ? f.kind.join('、') : '未選擇收錄類型',
       { all: '全部完成狀態', todo: '未完成', done: '已完成' }[f.status],
     );
@@ -1326,6 +1458,7 @@
     if (c === 'dishes') parts.push(f.profitStar + ' 星利潤');
     if (f.cookableOnly) parts.push('當前可獲取');
     else if (c === 'dishes' && f.craftableOnly) parts.push('當前可製作');
+    if (f.eventFirst && hasCurrentEvent(c)) parts.push('當前活動優先');
     $('filter-summary').textContent = '目前篩選：' + parts.join(' · ');
     // 手機版收合列：顯示和預設條件不同的篩選數（搜尋與完成狀態收合時仍看得到，不計入）
     const d = JournalCore.defaults(c);
@@ -1339,22 +1472,12 @@
       c === 'dishes' && f.profitStar !== d.profitStar,
       f.cookableOnly !== d.cookableOnly,
       c === 'dishes' && !f.cookableOnly && f.craftableOnly !== d.craftableOnly,
+      f.eventFirst && hasCurrentEvent(c),
     ].filter(Boolean).length;
     $('filter-count').textContent = changed;
     $('filter-count').hidden = !changed;
     $('filter-reset-mini').hidden = !changed;
     $('use-current-time').hidden = !habitat;
-    if (habitat)
-      $('time-context').textContent =
-        '本機現在：' +
-        JournalCore.currentTimeSlot() +
-        '；' +
-        (f.time === 'all'
-          ? '目前顯示全部時段'
-          : f.time === JournalCore.currentTimeSlot()
-            ? '篩選與目前時段一致'
-            : '篩選未跟隨目前時段') +
-        '（手動切換）';
   }
   /* ----------------------------------------------------------------
    * 備份與還原：匯出、匯入、本機儲存狀態
@@ -1389,11 +1512,8 @@
         ? ' · 有 ' + changes + ' 項圖鑑的五星完成狀態不同，建議匯出備份。'
         : !imported && valid ? ' · 請確認下載檔案已保存。' : '');
     $('backup-status').classList.toggle('backup-due', changes >= 10);
+    $('backup-dot').hidden = changes < 10;
   }
-  setInterval(renderFilterSummary, 60000);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) renderFilterSummary();
-  });
   // 網站各處顯示的「更新日期」統一取自 <meta name="atlas-updated-at">（上線時由 tools/bump-version.js 寫入），
   // 與頁尾「最後更新」同一個來源，避免說明視窗、問題紀錄、頁尾各寫各的日期。
   function siteUpdatedAt() {
@@ -1409,11 +1529,14 @@
     return at ? `${version}（最後更新 ${at.y}/${at.mo}/${at.d} ${at.hh}:${at.mm}）` : version;
   }
   $('report-issue').addEventListener('click', () => {
+    // 不在圖鑑分類裡時填目前的頁面，也不帶篩選條件
+    const page = homeVisible ? '首頁' : { calculator: '成本計算機', achievements: '成就', pets: '寵物', redeem: '兌換碼', event: eventName, expiring: '即將到期' }[openPanel()];
     $('report-text').value =
       '心動小鎮五星圖鑑 ' + currentReleaseLabel() + '\n分類：' +
-      { fish: '釣魚', bugs: '捕蟲', birds: '觀鳥', plants: '園藝', dishes: '烹飪' }[state.active] +
-      '\n' +
-      $('filter-summary').textContent +
+      (page ||
+        { fish: '釣魚', bugs: '捕蟲', birds: '觀鳥', plants: '園藝', dishes: '烹飪' }[state.active] +
+          '\n' +
+          $('filter-summary').textContent) +
       '\n\n項目名稱：\n遇到的問題：\n預期資料：\n可核對的來源與日期：\n裝置與瀏覽器：';
     $('report-dialog').showModal();
   });
@@ -1458,10 +1581,7 @@
   $('empty-reset').addEventListener('click', clearFilters);
   $('clear-filters').addEventListener('click', clearFilters);
   $('use-current-time').addEventListener('click', () => {
-    state.filters[state.active].time = JournalCore.currentTimeSlot();
-    JournalCore.syncHabitatFilters(state, state.active);
-    save();
-    configureCategory();
+    Daily.applyNow(); // 現在的時段與天氣
   });
   $('rows').addEventListener('change', e => {
     const complete = e.target.closest('[data-complete-flower]');
@@ -1512,7 +1632,7 @@
         visible = JournalCore.filterItems(group, state.filters[state.active], state.done),
         pending = visible.filter(i => !i.trackable && !i.displayOnly).length;
       $('result-note').textContent =
-        `${visible.filter(i => state.done[i.id]).length} 項已完成${pending ? ' · ' + pending + ' 項資料待確認' : ''}`;
+        `${visible.filter(i => state.done[i.id]).length} 項已完成${pending ? ' · ' + pending + ' 項資料未知' : ''}`;
     }
   });
   /* ----------------------------------------------------------------
@@ -1535,6 +1655,7 @@
         '</ul>'
       : line('來源未提供');
     return (
+      `<p class="detail-actions"><button type="button" class="button" data-add-calc="${esc(i.id)}">加入計算機 →</button></p>` +
       method +
       '<section class="dish-economics-detail"><h4>成本・售價・利潤</h4>' +
       dishEconomics(i) +
@@ -1553,14 +1674,14 @@
       line('天氣：' + i.weather.join('／'))
     );
   }
-  // 來源原始欄位：魚蟲鳥只列 1–5 星售價；料理整塊隱藏
+  // 來源原始欄位：魚蟲鳥只列 1–5 星售價；料理沒有要列的欄位，整塊隱藏
   function rawGrid(i) {
     const priced = PRICED_CATEGORIES.includes(i.category);
     const pairs = Object.entries(i.raw)
-      .filter(([key]) => key !== '編號' && i.category !== 'dishes' && (!priced || /^[1-5]星$/.test(key)))
+      .filter(([key]) => priced && /^[1-5]星$/.test(key))
       .map(
         ([key, value]) =>
-          `<div class="raw-pair"><dt>${esc(priced ? key + '售價' : key)}</dt><dd>${esc(value === '' || value === 'N/A' ? 'N/A' : value)}</dd></div>`,
+          `<div class="raw-pair"><dt>${esc(key + '售價')}</dt><dd>${esc(value === '' || value === 'N/A' ? 'N/A' : value)}</dd></div>`,
       )
       .join('');
     return (
@@ -1569,10 +1690,6 @@
     );
   }
   function itemDetailPanel(i) {
-    const sourceNote =
-      PRICED_CATEGORIES.includes(i.category) || i.category === 'dishes'
-        ? ''
-        : '<div class="detail-source">來源原始欄位 · O 表示來源勾選；來源空白或 N/A 皆顯示為 N/A。花卉依所有花色分開記錄，全部花色收齊才算完成；不確定資訊標示待確認。</div>';
     return (
       `<td colspan="${i.category === 'dishes' ? 7 : 6}">` +
       eventDetails(i) +
@@ -1580,7 +1697,6 @@
       (i.category === 'birds' ? birdDetailPanel(i) : '') +
       rawGrid(i) +
       dropDetails(i) +
-      sourceNote +
       '</td>'
     );
   }
@@ -1614,6 +1730,10 @@
   });
   $('help').addEventListener('click', () => $('help-dialog').showModal());
   $('calc-help').addEventListener('click', () => $('calc-help-dialog').showModal());
+  // 頁尾的「關於本站」「資料來源與更新」
+  document
+    .querySelectorAll('[data-dialog]')
+    .forEach(b => b.addEventListener('click', () => $(b.dataset.dialog).showModal()));
   document
     .querySelectorAll('[data-close]')
     .forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
@@ -1665,13 +1785,15 @@
     if (!pendingImport) return;
     const importedDone = { ...pendingImport.state.done };
     if (merge) {
+      if (!saveLocked) pullSaved();
       state.done = { ...state.done, ...pendingImport.state.done };
       state.achievements = { ...state.achievements, ...pendingImport.state.achievements };
       state.pets = JournalCore.mergePets(state.pets, pendingImport.state.pets);
     } else state = pendingImport.state;
     selectedPetId = null;
     pendingImport = null;
-    save();
+    saveLocked = false;
+    save(true);
     if (storageAvailable) rememberBackup({ importedAt: new Date().toISOString(), done: importedDone });
     configureCategory();
     $('import-dialog').close();
@@ -1688,19 +1810,18 @@
       return;
     }
     if (e.key !== KEY) return;
-    try {
-      state = JournalCore.sanitizeState(
-        e.newValue ? JSON.parse(e.newValue) : {},
-        ALL_ITEMS,
-        RETIRED_ITEM_IDS,
-      );
-      configureCategory();
-      updateBackupStatus();
-      savedProgressKey = progressKey();
-      $('save-state').textContent = '✓ 已同步其他分頁';
-    } catch {
-      toast('其他分頁的進度格式有誤，保留目前畫面。');
-    }
+    // 讀目前的存檔，不用 e.newValue：通知可能比這個分頁自己的寫入還舊
+    const text = localStorage.getItem(KEY),
+      loaded = JournalCore.loadSaved(text, ALL_ITEMS, RETIRED_ITEM_IDS);
+    if (loaded.damaged) return lockSave(loaded.damaged);
+    savedText = text;
+    state = loaded.state;
+    storageAvailable = true;
+    saveLocked = false;
+    configureCategory();
+    updateBackupStatus();
+    savedProgressKey = progressKey();
+    $('save-state').textContent = '✓ 已同步其他分頁';
   });
   // 更新紀錄：由 data/changelog.json 產生。文字先全部跳脫，只放行 <strong>…</strong>
   const changelog = DATA.changelog || [];
@@ -1773,7 +1894,7 @@
     configureCategory();
   });
   /* ----------------------------------------------------------------
-   * 右上角「配色」面板：這裡只負責打開／關閉；選色塊後換配色的程式在 js/theme.js
+   * 右上角「配色」面板：這裡只負責打開／關閉；換配色的程式在 js/theme.js
    * ---------------------------------------------------------------- */
   function setThemeMenu(open) {
     $('theme-menu').hidden = !open;
@@ -1783,7 +1904,7 @@
     e.stopPropagation();
     setThemeMenu($('theme-menu').hidden);
   });
-  // 點面板內部不要關閉面板（選色塊由 js/theme.js 處理）
+  // 點面板內部不要關閉面板（配色滑桿由 js/theme.js 處理）
   $('theme-menu').addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => setThemeMenu(false));
   document.addEventListener('keydown', e => {
@@ -2013,14 +2134,11 @@
   // 食物有 "link"（圖鑑項目 ID，例如料理或魚）時，名稱可點，跳到該分類並捲到那一項
   const ITEM_BY_ID = new Map(ITEMS.map(i => [i.id, i]));
   const CATEGORY_LABEL = { fish: '釣魚', bugs: '捕蟲', birds: '觀鳥', plants: '園藝', dishes: '烹飪' };
-  function openItem(id) {
-    const item = ITEM_BY_ID.get(id);
-    if (!item || !JournalCore.categories.includes(item.category)) return;
+  // 放寬篩選，確保這一項一定會出現在列表裡
+  function revealItem(item, search) {
     const cat = item.category;
-    switchCategory(cat);
-    // 放寬篩選，確保這一項一定會出現在列表裡
     Object.assign(state.filters[cat], {
-      search: item.name,
+      search,
       level: 'all',
       kind: ['日常', '當前活動', '過往活動'],
       status: 'all',
@@ -2029,10 +2147,20 @@
       plantType: 'all',
       fiveStarOnly: false,
       cookableOnly: false,
+      craftableOnly: false,
     });
     if (Array.isArray(item.weather) && item.weather.length && !item.weather.includes(state.filters[cat].weather))
       state.filters[cat].weather = item.weather.includes('晴') ? '晴' : item.weather[0];
     JournalCore.syncHabitatFilters(state, cat);
+  }
+  // word：從頂部搜尋跳過來時使用者輸入的字
+  function openItem(id, word = '') {
+    const item = ITEM_BY_ID.get(id);
+    if (!item || !JournalCore.categories.includes(item.category)) return;
+    const cat = item.category;
+    switchCategory(cat);
+    jumped = { name: item.name, word };
+    revealItem(item, item.name);
     showView(false);
     save();
     configureCategory();
@@ -2043,6 +2171,87 @@
       setTimeout(() => row.classList.remove('jump-target'), 2000);
     }
   }
+  /* ----------------------------------------------------------------
+   * 頂部搜尋：跨分類找名稱，點選後跳到該分類的那一項
+   * ---------------------------------------------------------------- */
+  const topSearch = $('top-search'),
+    topInput = $('top-q'),
+    topResults = $('top-results'),
+    topToggle = $('top-search-toggle');
+  const TOP_ICON = { fish: '🐟', bugs: '🦋', birds: '🐦', plants: '🌱', dishes: '🍲' };
+  let topFound = [];
+  function closeTopSearch() {
+    topResults.hidden = true;
+    topSearch.classList.remove('open');
+    topToggle.setAttribute('aria-expanded', 'false');
+  }
+  function pickTopResult(item) {
+    const word = topInput.value.trim();
+    topInput.value = '';
+    topInput.blur();
+    closeTopSearch();
+    // 和圓框外觀一樣，跳過去後直接展開詳情
+    if (item.category === 'plants') openFlowers.add(item.id);
+    openItem(item.id, word);
+    document.querySelector(`#rows [data-detail="${CSS.escape(item.id)}"][aria-expanded="false"]`)?.click();
+  }
+  // 全部列出，依分類分組；同組內同名、開頭相同的排前面
+  function showTopResults() {
+    const q = topInput.value.trim();
+    // 花卉以整種花為一筆，不逐色列出
+    const all = q ? [...ITEMS.filter(i => i.category !== 'plants'), ...JournalCore.flowerGroups(ITEMS, state.done)] : [];
+    topFound = [];
+    topResults.hidden = !q;
+    topResults.innerHTML =
+      JournalCore.categories
+        .map(c => {
+          const hits = all
+            .filter(i => i.category === c && i.name.includes(q))
+            .sort((a, b) => (b.name === q) - (a.name === q) || b.name.startsWith(q) - a.name.startsWith(q));
+          if (!hits.length) return '';
+          return (
+            `<h4>${TOP_ICON[c]} ${CATEGORY_LABEL[c]}<small>${hits.length}</small></h4>` +
+            hits
+              .map(
+                i =>
+                  `<button type="button" data-top-result="${topFound.push(i) - 1}"><b>${esc(i.name)}</b>${isProgressComplete(i, state.done) ? '<em>已五星</em>' : ''}</button>`,
+              )
+              .join('')
+          );
+        })
+        .join('') || '<p>找不到符合的名稱</p>';
+    topResults.scrollTop = 0;
+  }
+  topInput.addEventListener('input', showTopResults);
+  topInput.addEventListener('focus', showTopResults);
+  topInput.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      topInput.value = '';
+      closeTopSearch();
+    } else if (e.key === 'Enter' && !e.isComposing) {
+      showTopResults();
+      const best = topFound.find(i => i.name === topInput.value.trim()) || topFound[0];
+      if (best) pickTopResult(best);
+    }
+  });
+  topResults.addEventListener('click', e => {
+    const b = e.target.closest('[data-top-result]');
+    if (b) pickTopResult(topFound[+b.dataset.topResult]);
+  });
+  topToggle.addEventListener('click', () => {
+    if (topSearch.classList.toggle('open')) {
+      topToggle.setAttribute('aria-expanded', 'true');
+      topInput.focus();
+    } else closeTopSearch();
+  });
+  // 用擷取階段：配色面板會攔下點擊事件，點那裡時也要收起搜尋
+  document.addEventListener(
+    'click',
+    e => {
+      if (!topSearch.contains(e.target) && !topToggle.contains(e.target)) closeTopSearch();
+    },
+    true,
+  );
   function currentPet() {
     return state.pets.find(p => p.id === selectedPetId) || state.pets[0] || null;
   }
@@ -2151,7 +2360,16 @@
     return (
       petBatchBar() +
       (shown.length
-        ? `<ul class="pet-food-list">${shown.map(f => petFoodItem(pet, f)).join('')}</ul>`
+        ? [...new Set(shown.map(f => f.group))]
+            .map(group => {
+              // 依食物資料的分類分區（河魚、湖魚…），標題是該區吃過幾樣
+              const total = foodsFor(pet).filter(f => f.group === group);
+              return (
+                (group ? `<h4 class="pet-food-group">${esc(group)}<small>${total.filter(f => pet.eaten[f.id]).length} / ${total.length}</small></h4>` : '') +
+                `<ul class="pet-food-list">${shown.filter(f => f.group === group).map(f => petFoodItem(pet, f)).join('')}</ul>`
+              );
+            })
+            .join('')
         : '<p class="panel-empty">這個條件下沒有食物。</p>')
     );
   }
@@ -2302,6 +2520,135 @@
   });
   $('nav-achievements').addEventListener('click', () => showPanel('achievements'));
   $('nav-pets').addEventListener('click', () => showPanel('pets'));
+  $('nav-redeem').addEventListener('click', () => showPanel('redeem'));
+  /* ----------------------------------------------------------------
+   * 活動頁：一個活動的全部限定項目，依分類列出，勾選與詳情和圖鑑相同
+   * ---------------------------------------------------------------- */
+  let eventBack = null; // 從圖鑑清單點過來時的捲動位置，返回時回到同一列；null 表示從首頁來
+  const openEventItems = new Set();
+  const CATEGORY_HEAD = {
+    habitat: ['出沒地點', '時段・天氣'],
+    plants: ['收集進度', '生長週期'],
+  };
+  // 每筆：{ item, fixed }；花卉以整種花為一筆，fixed＝不能勾選
+  const eventRows = name =>
+    [...ITEMS.filter(i => i.category !== 'plants'), ...JournalCore.flowerGroups(ITEMS, state.done)]
+      .filter(i => i.eventName === name)
+      .map(item => ({ item, fixed: !item.trackable }));
+  const rowDone = row => !row.fixed && isProgressComplete(row.item, state.done);
+  function openEvent(name, from = null) {
+    eventName = name;
+    eventBack = from;
+    openEventItems.clear();
+    showPanel('event');
+    window.scrollTo(0, 0);
+  }
+  const eventCount = list => `${list.filter(rowDone).length} / ${list.filter(row => !row.fixed).length}`;
+  // 一個活動的限定項目，依分類列出（活動頁與即將到期頁共用）；todoOnly 只列還沒完成的
+  function eventSections(name, todoOnly = false, prefix = 'expiring-') {
+    const all = eventRows(name);
+    inEventPage = true;
+    const html =
+      JournalCore.categories
+        .map(c => {
+          const own = all.filter(row => row.item.category === c),
+            list = todoOnly ? own.filter(row => !row.fixed && !rowDone(row)) : own;
+          if (!list.length) return '';
+          const f = state.filters[c],
+            habitat = HABITAT.includes(c),
+            columns = c === 'dishes' ? ['所需食材', `${Number(f.profitStar || 1)} 星利潤`, '金額'] : CATEGORY_HEAD[habitat ? 'habitat' : c],
+            head = [c === 'plants' ? '完成' : '五星', c === 'plants' ? '花卉／作物名稱' : meta[c].name + '名稱', '等級', ...columns, '詳情'];
+          const body = list
+            .map(({ item }) => {
+              // 圖鑑清單裡有同一種花的展開區塊，id 要分開
+              if (c === 'plants')
+                return (item.plantType === 'crop' ? renderCrop(item) : renderFlower(item)).replace(/(id|aria-controls)="flower-/g, `$1="${prefix}flower-`);
+              const row = renderItemRow(item, c, f, habitat);
+              return openEventItems.has(item.id)
+                ? row.replace('aria-expanded="false">' + (c === 'dishes' ? '詳情 ＋' : '資料 ＋'), 'aria-expanded="true">收起 −') + `<tr class="detail-row">${itemDetailPanel(item)}</tr>`
+                : row;
+            })
+            .join('');
+          return (
+            `<section class="event-section"><h3>${icon(c)}${CATEGORY_LABEL[c]}${own.some(row => !row.fixed) ? `<small>${eventCount(own)}</small>` : ''}</h3><div class="collection"><div class="table-wrap">` +
+            `<table class="list${c === 'dishes' ? ' dish-list' : c === 'plants' ? ' flower-list' : ''}"><thead><tr>${head.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></div></section>`
+          );
+        })
+        .join('');
+    inEventPage = false;
+    return html;
+  }
+  function renderEvent() {
+    $('event-title').textContent = eventName;
+    $('event-count').textContent = '限定項目五星 ' + eventCount(eventRows(eventName));
+    $('event-back').textContent = eventBack === null ? '← 回首頁' : '← 回圖鑑';
+    $('event-sections').innerHTML =
+      eventSections(eventName, false, 'event-') || '<p class="panel-empty">這個活動沒有可勾選的限定項目</p>';
+  }
+  $('event-back').addEventListener('click', () => {
+    const top = eventBack;
+    showView(top === null);
+    window.scrollTo(0, top || 0);
+  });
+  const onEventChange = e => {
+    const flower = e.target.dataset.completeFlower,
+      ids = flower
+        ? JournalCore.flowerGroups(ITEMS, state.done).find(g => g.id === flower).colors.map(i => i.id)
+        : [e.target.dataset.check];
+    for (const id of ids) {
+      if (!ITEM_BY_ID.get(id)?.trackable) continue;
+      if (e.target.checked) state.done[id] = true;
+      else delete state.done[id];
+    }
+    save();
+    UI.keepFocus(renderRows); // 圖鑑清單、進度與活動頁一起更新
+  };
+  const onEventClick = e => {
+    const b = e.target.closest('[data-flower], [data-detail]');
+    if (!b) return;
+    const id = b.dataset.flower || b.dataset.detail,
+      open = b.dataset.flower ? openFlowers : openEventItems;
+    if (open.has(id)) open.delete(id);
+    else open.add(id);
+    UI.keepFocus(openPanel() === 'expiring' ? Expiring.render : renderEvent);
+  };
+  for (const id of ['event-sections', 'expiringList']) {
+    $(id).addEventListener('change', onEventChange);
+    $(id).addEventListener('click', onEventClick);
+  }
+  document.addEventListener('click', e => {
+    const event = e.target.closest('[data-open-event]'),
+      dish = e.target.closest('[data-add-calc]');
+    if (event) openEvent(event.dataset.openEvent, window.scrollY);
+    if (dish) calcAddFromAtlas(dish.dataset.addCalc);
+  });
+  // 提供給共用的日報、兌換碼（js/ui/classic.js）
+  Classic.connect({
+    toast,
+    go: view => {
+      if (view === 'home') return showView(true);
+      if (view === 'expiring') return showPanel('expiring');
+      if (view !== 'tracker') return;
+      showView(false);
+      configureCategory();
+    },
+    codeNote: (line, action) =>
+      `<button class="home-card home-card-panel" data-home-panel="redeem"><span class="home-card-title">${icon('redeem')}兌換碼</span><strong>${line}</strong><small> · ${action}</small></button>`,
+    schedules: () => DATA.activitySchedules || {},
+    isDone: rowDone,
+    eventRows,
+    eventSections,
+    openEvent,
+    category: () => state.active,
+    show: category => switchCategory(category),
+    setFilter: (category, patch) => {
+      Object.assign(state.filters[category], patch);
+      if (HABITAT.includes(category)) JournalCore.syncHabitatFilters(state, category);
+      save();
+      configureCategory();
+    },
+  });
+  Daily.init();
   let eventTimer;
   function refreshEventSchedule() {
     clearTimeout(eventTimer);

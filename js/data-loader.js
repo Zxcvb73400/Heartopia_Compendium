@@ -2,7 +2,7 @@
  * data-loader.js ── 資料載入器
  *
  * 作用：把 data/ 資料夾裡的 JSON 檔讀進來，還原成 app.js 使用的資料格式。
- * 使用：const DATA = await AtlasData.load();
+ * 使用：const DATA = await AtlasData.loadOrShowError();
  *
  * 為了讓檔案變小，JSON 裡省略了「空值」與「重複的長文字」，
  * 這裡的 restoreItem() 會把它們補回去，所以 app.js 完全不用知道差別。
@@ -196,7 +196,7 @@ const AtlasData = (() => {
     }
   }
 
-  return { load, loadOrShowError, showLoadError, expandFlowerSpecies };
+  return { loadOrShowError, expandFlowerSpecies };
 })();
 // 讓 tools/ 的 Node 工具可以共用同一套花卉補欄位規則
 if (typeof module !== 'undefined' && module.exports) module.exports = AtlasData;

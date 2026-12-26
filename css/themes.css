@@ -1,16 +1,14 @@
 /* 心動小鎮五星圖鑑 配色（v1.3.1）
  * ------------------------------------------------------------------
- * 預設配色「森林綠」寫在 css/style.css 的 :root，這裡只放其他六組。
- * 玩家按右上角「配色」按鈕選色塊切換；選擇記在瀏覽器（js/theme.js），
- * 切換時在 <html> 加上 data-theme="名稱"，下方對應區塊的變數就會覆蓋預設值。
+ * 預設配色「森林綠」寫在 css/style.css 的 :root。
+ * 玩家用右上角 🎨 面板的滑桿選色相；選擇記在瀏覽器（js/theme.js），
+ * 切換時在 <html> 加上 data-theme="custom" 與 --h（色相 0～359），整組顏色由下方「滑桿配色」算出。
+ * 滑桿配色用 oklch：同樣的亮度換任何色相，看起來一樣深，文字對比不會跟著跑掉。
+ *
+ * 其他具名配色（tea、honey…）是滑桿之前的色塊，面板上已不提供，只留給之前選過、還沒動滑桿的人。
  *
  * 每組只需要填【主題色】的基本值；【狀態色】（刪除紅、活動徽章等）所有配色共用，不在這裡改。
- * 下方「共用推導」會從基本值自動算出較次要的顏色，新增配色時通常不用另外寫。
- *
- * 新增一組配色：
- *   1. 在本檔照下方格式新增 :root[data-theme="英文名"] 區塊。
- *   2. 在 index.html 的 #theme-menu 色塊區加一個按鈕：data-theme-swatch="英文名"、--swatch 填主色、aria-label 與 title 填中文名。
- *   3. 在 js/theme.js 的 THEMES 加上英文名。
+ * 下方「共用推導」會從基本值自動算出較次要的顏色。
  * 對比度下限：文字對背景 4.5:1；主色按鈕上的白字 4.5:1；框線、進度條 3:1。
  * ------------------------------------------------------------------ */
 
@@ -22,7 +20,7 @@
   --accent-line: color-mix(in srgb, var(--green) 45%, var(--paper));  /* 焦點外框、選取框線 */
   --bar-from: color-mix(in srgb, var(--green) 50%, var(--paper));     /* 進度條漸層起點 */
   --on-accent: #ffffff;
-  --on-accent-soft: color-mix(in srgb, #ffffff 78%, var(--green));
+  --on-accent-soft: color-mix(in srgb, #ffffff 80%, var(--green));
   --gold-ink: #7a5c1c;
 }
 
@@ -135,6 +133,28 @@
   --gold: #767676;   --gold-soft: #f0f0f0;
 }
 
+/* ===== 滑桿配色：全部由色相 --h 算出 ===== */
+:root[data-theme="custom"] {
+  --bg: oklch(0.965 0.012 var(--h));    --paper: oklch(0.993 0.004 var(--h));
+  --soft: oklch(0.957 0.014 var(--h));  --pale: oklch(0.93 0.026 var(--h));
+  --track: oklch(0.915 0.022 var(--h)); --line: oklch(0.905 0.018 var(--h));
+  --green: oklch(0.47 0.09 var(--h));   --deep: oklch(0.38 0.075 var(--h));
+  --ink: oklch(0.3 0.03 var(--h));      --text: oklch(0.44 0.035 var(--h));
+  --muted: oklch(0.48 0.028 var(--h));  --faint: oklch(0.505 0.024 var(--h));
+  --gold: #b08a40;                      --gold-soft: #f5ead3;
+}
+/* 主色和標籤同色系時換標籤色：橄欖綠→「作物」、藍→「當前」、紫→「過往」「花色」 */
+:root[data-tone="olive"] {
+  --crop-ink: #2f6b4a; --crop-soft: #e2f1e7;
+}
+:root[data-tone="blue"] {
+  --info-ink: #1d6b5c; --info-soft: #dff2ec; --info-line: #9fd3c4;
+}
+:root[data-tone="purple"] {
+  --past-ink: #6b5d4f; --past-soft: #f2ede6; --past-line: #e0d6ca;
+  --purple-ink: #a2446a; --purple-soft: #f9e7ee;
+}
+
 /* =====================================================================
  * 夜間模式（v1.3.2）
  * js/theme.js 依面板的「夜間模式」開關在 <html> 加上 data-mode="dark"；
@@ -169,7 +189,6 @@
   --sun-ink: #f0c060;      --rain-ink: #8fc1f0;   /* 天氣「晴」「雨」 */
   --slate-ink: #a9b5d8;    --slate-soft: #232a3a;
   --purple-ink: #cfaadb;   --purple-soft: #2e2433;
-  --neutral-ink: #b4bbb5;
 }
 
 /* ===== 森林綠・夜間（v1.3.1：主色與底色降低飽和度，避免螢光綠） ===== */
@@ -281,10 +300,26 @@
   --gold: #d4d4d4;   --gold-soft: #444444;
 }
 
+/* ===== 滑桿配色・夜間 ===== */
+:root[data-mode="dark"][data-theme="custom"] {
+  --bg: oklch(0.19 0.012 var(--h));     --paper: oklch(0.23 0.015 var(--h));
+  --soft: oklch(0.21 0.013 var(--h));   --pale: oklch(0.34 0.03 var(--h));
+  --track: oklch(0.29 0.022 var(--h));  --line: oklch(0.38 0.022 var(--h));
+  --green: oklch(0.78 0.08 var(--h));   --deep: oklch(0.87 0.045 var(--h));
+  --ink: oklch(0.93 0.012 var(--h));    --text: oklch(0.8 0.025 var(--h));
+  --muted: oklch(0.76 0.025 var(--h));  --faint: oklch(0.73 0.025 var(--h));
+  --gold: #d2ac62;                      --gold-soft: #352c1c;
+}
+
 /* ===== 夜間：標籤撞色調整（同淺色版的理由） ===== */
+:root[data-mode="dark"][data-tone="olive"] {
+  --crop-ink: #8fd3a8; --crop-soft: #19301f;
+}
+:root[data-mode="dark"][data-tone="blue"],
 :root[data-mode="dark"][data-theme="bay"] {
   --info-ink: #7fd1bd; --info-soft: #17302b; --info-line: #2f5c52;
 }
+:root[data-mode="dark"][data-tone="purple"],
 :root[data-mode="dark"][data-theme="mauve"],
 :root[data-mode="dark"][data-theme="lavender"] {
   --past-ink: #cdbfae; --past-soft: #2e2822; --past-line: #4a4036; /* 暖灰褐，和「日常」灰分開 */
@@ -346,26 +381,12 @@
   position: relative;
   display: inline-flex;
 }
-#theme-toggle {
-  display: inline-grid;
-  place-items: center;
-  color: var(--deep);
-  cursor: pointer;
-}
-#theme-toggle svg {
-  width: 17px;
-  height: 17px;
-}
-#theme-toggle[aria-expanded="true"] {
-  border-color: var(--green);
-  background: var(--pale);
-}
 .theme-menu {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   z-index: 40;
-  width: 208px; /* 6 欄：6×24 + 5×6 + 左右內距與框線 */
+  width: 230px;
   padding: 14px 16px;
   background: var(--paper);
   border: 1px solid var(--line);
@@ -376,34 +397,257 @@
 .theme-menu[hidden] {
   display: none;
 }
+/* 外觀選項（由 js/ui/switch.js 加進面板） */
+.ui-options {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ui-option {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 30px 10px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  color: var(--ink);
+}
+.ui-option:hover,
+.ui-option[aria-pressed="true"] {
+  background: var(--soft);
+}
+.ui-option[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* =====================================================================
+ * 頂部工具列：按鈕種類與順序和圓框外觀（css/ui/base.css）相同
+ * 儲存狀態｜搜尋｜備份、匯入、外觀（含配色與夜間模式）、說明
+ * ===================================================================== */
+.topbar {
+  position: relative;
+}
+.topbar > .tools {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.topbar .icon-button {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  min-height: 0;
+  border: 0;
+  background: var(--soft);
+  font-size: 16px;
+  color: var(--ink);
+}
+.topbar .icon-button[aria-expanded="true"] {
+  background: var(--pale-strong);
+}
+.topbar #top-search-toggle {
+  display: none;
+}
+.backup-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--danger);
+}
+.top-search {
+  position: relative;
+  width: 210px;
+}
+.top-search input {
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.top-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: 290px;
+  max-height: min(60vh, 420px);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 10px 28px #263c2e1f;
+}
+.top-results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px 7px 34px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.top-results button:hover,
+.top-results button:focus-visible {
+  background: var(--soft);
+}
+.top-results h4 {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 10px 4px;
+  background: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.top-results h4:not(:first-child) {
+  margin-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.top-results h4 small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.top-results b {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.top-results em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--muted);
+}
+.top-results p {
+  margin: 8px 10px;
+  font-size: 13px;
+}
+/* 放不下搜尋框時收成放大鏡，點了才展開 */
+@media (max-width: 1120px) {
+  .topbar #top-search-toggle {
+    display: grid;
+  }
+  .top-search {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 12px;
+    left: 12px;
+    z-index: 40;
+    width: auto;
+  }
+  .top-search.open {
+    display: block;
+    border-radius: 20px;
+    background: var(--bg);
+    box-shadow: 0 0 0 8px var(--bg); /* 框和結果之間不要露出後面的字 */
+  }
+  .top-results {
+    width: auto;
+    left: 0;
+  }
+}
+/* 手機：儲存狀態放不下時自成一行，按鈕不拆開；字級 16px 避免 iOS 點輸入框時自動放大 */
+@media (max-width: 640px) {
+  .topbar #save-state {
+    flex: 1 0 auto;
+    margin: 0;
+  }
+  .top-search input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 430px) {
+  .topbar .theme-picker {
+    position: static;
+  }
+  .topbar .theme-menu {
+    top: calc(100% + 4px);
+    right: 12px;
+  }
+}
 .theme-menu-title {
   margin: 0 0 10px;
   font-size: 12px;
   font-weight: 700;
   color: var(--deep);
 }
-/* 色塊：顏色寫在 index.html 每個按鈕的 --swatch（＝該配色的主色） */
-.theme-swatches {
-  display: grid;
-  grid-template-columns: repeat(6, 24px);
-  gap: 6px;
+/* 配色滑桿：軌道用和滑桿配色同一套色相 */
+.theme-hue-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
-.theme-swatch {
-  width: 24px;
-  height: 24px;
+#theme-reset {
   padding: 0;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--swatch);
-  box-shadow: 0 0 0 1px var(--line);
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+}
+#theme-hue {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  margin: 2px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    oklch(0.68 0.12 0), oklch(0.68 0.12 45), oklch(0.68 0.12 90), oklch(0.68 0.12 135), oklch(0.68 0.12 180),
+    oklch(0.68 0.12 225), oklch(0.68 0.12 270), oklch(0.68 0.12 315), oklch(0.68 0.12 359)
+  );
   cursor: pointer;
 }
-.theme-swatch.active {
-  box-shadow: 0 0 0 2px var(--deep);
+#theme-hue::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 5px solid var(--green);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px #0000004d;
 }
-.theme-swatch:focus-visible {
-  outline: 2px solid var(--green);
-  outline-offset: 2px;
+#theme-hue::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 5px solid var(--green);
+  border-radius: 50%;
+  background: #fff;
 }
 /* 夜間模式開關（打開＝夜間；沒動過開關時跟隨系統深淺色） */
 .theme-dark {

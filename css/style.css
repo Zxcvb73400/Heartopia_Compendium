@@ -53,7 +53,6 @@
   --slate-soft: #e6eaf4;
   --purple-ink: #7d578a;    /* 花色、彩虹（v1.3.1 加深，原 #9675a1） */
   --purple-soft: #f0e9f2;
-  --neutral-ink: #555c56;   /* 舊「日常」徽章色，保留給其他中性文字 */
   --sun-ink: #95590a;       /* 天氣「晴」 */
   --rain-ink: #2e6aa1;      /* 天氣「雨」（彩虹日用 --purple-ink） */
   /* 分類標籤（v1.3.1）：每一類固定一個色相，不跟主題色走；框線由文字色與底色混出 */
@@ -144,13 +143,6 @@ button:hover {
   align-items: center;
   text-decoration: none;
   font-weight: 700;
-}
-.brand small {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 1.7px;
-  margin-top: 3px;
-  color: var(--faint);
 }
 nav {
   display: grid;
@@ -266,16 +258,6 @@ h1,
   margin: 0;
   font-weight: 600;
 }
-h1 span {
-  color: var(--faint);
-  margin-left: 17px;
-  font-size: 25px;
-}
-.lead {
-  margin: 8px 0 0;
-  color: var(--faint);
-  font-size: 13px;
-}
 .total-card {
   display: flex;
   align-items: center;
@@ -286,26 +268,6 @@ h1 span {
 }
 .total-card #total-count {
   color: var(--faint);
-  margin-left: 7px;
-}
-.ring {
-  --progress: 0%;
-  width: 55px;
-  height: 55px;
-  margin-left: auto;
-  background: conic-gradient(var(--green) var(--progress), var(--pale-strong) 0);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-}
-.ring span {
-  width: 46px;
-  height: 46px;
-  background: var(--pale);
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 11px;
 }
 .collection {
   border: 1px solid var(--line);
@@ -336,11 +298,6 @@ h2 {
   font-size: 20px;
   letter-spacing: 1px;
 }
-.title-group p {
-  font-size: 11px;
-  color: var(--faint);
-  margin: 4px 0 0;
-}
 .category-progress {
   width: 180px;
   text-align: right;
@@ -349,14 +306,12 @@ h2 {
 .bar {
   height: 5px;
   border-radius: 6px;
-  background: var(--track);
   margin-top: 9px;
   overflow: hidden;
 }
 .bar i {
   height: 100%;
   display: block;
-  background: var(--green);
   border-radius: 6px;
 }
 .filters {
@@ -386,7 +341,6 @@ h2 {
   border: 0;
   outline: 0;
   background: none;
-  font-size: 12px;
   padding: 5px 0;
   color: var(--ink);
 }
@@ -412,14 +366,11 @@ input::placeholder {
   box-shadow: 0 1px 3px #243a3314;
 }
 .filter-grid label {
-  font-size: 11px;
-  color: var(--muted);
   min-width: 0;
 }
 .filter-grid select {
   border: 1px solid var(--line-strong);
   background: var(--paper);
-  font-size: 12px;
   color: var(--text);
   text-overflow: ellipsis;
 }
@@ -448,18 +399,6 @@ input::placeholder {
 }
 .list-toolbar #result-note {
   color: var(--faint);
-  font-size: 11px;
-  margin-left: 12px;
-}
-.list-toolbar label {
-  color: var(--faint);
-  font-size: 11px;
-}
-.list-toolbar select {
-  border: 0;
-  background: none;
-  color: var(--text);
-  padding: 4px;
   font-size: 11px;
 }
 .table-wrap {
@@ -515,10 +454,6 @@ input::placeholder {
 .collection > .table-wrap > .list > tbody > tr.item.complete {
   border-bottom-color: var(--paper);
 }
-/* 已完成列裡的一般標籤（作物、花卉等，只有 .badge）改用卡片底，否則和列底同色看不到 */
-.item.complete .badge[class="badge"] {
-  background: var(--paper);
-}
 .item.complete,
 .list tbody tr.item.complete:hover {
   background: var(--pale); /* v1.3.1：原本 --soft 和卡片幾乎一樣，改用帶主色的淡底（夜間見 themes.css） */
@@ -571,7 +506,6 @@ input::placeholder {
   align-items: center;
   gap: 6px;
   margin-top: 4px;
-  font-size: 10px;
   color: var(--faint);
 }
 .badge {
@@ -579,26 +513,6 @@ input::placeholder {
   padding: 1px 5px;
   background: var(--pale);
   color: var(--text); /* v1.3.1：原本 --faint 太淡（約 2.3:1） */
-}
-.badge.event {
-  background: var(--gold-soft);
-  color: var(--gold-ink);
-}
-.badge.limited {
-  background: var(--gold-soft);
-  color: var(--gold-ink);
-}
-.badge.station {
-  background: var(--gold-soft);
-  color: var(--gold-ink);
-}
-.badge.color {
-  background: var(--purple-soft);
-  color: var(--purple-ink);
-}
-.badge.unknown {
-  background: var(--gold-soft);
-  color: var(--gold-ink);
 }
 .number {
   font-size: 10px;
@@ -616,7 +530,6 @@ input::placeholder {
   display: flex;
   gap: 6px;
   margin-top: 3px;
-  font-size: 10px;
   color: var(--text); /* v1.3.1：晴、雨用內文色（原本 --faint 太淡）；彩虹日另用紫色 */
 }
 .weather-symbols span {
@@ -660,11 +573,6 @@ input::placeholder {
   font-size: 11px;
   overflow-wrap: anywhere;
 }
-.detail-source {
-  font-size: 10px;
-  color: var(--faint);
-  margin-top: 12px;
-}
 .empty {
   text-align: center;
   padding: 45px;
@@ -685,10 +593,6 @@ input::placeholder {
   justify-content: space-between;
   flex-wrap: wrap;
   margin: 21px 2px 0;
-}
-.source-footer a {
-  color: var(--sub);
-  text-decoration: none;
 }
 .source-footer p {
   width: 100%;
@@ -711,6 +615,7 @@ input::placeholder {
   max-width: 90vw;
 }
 dialog {
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 15px;
   max-width: 650px;
@@ -739,11 +644,6 @@ dialog::backdrop {
   overflow: auto;
   margin: 18px 0;
 }
-.help-content h3 {
-  font-size: 13px;
-  color: var(--green);
-  margin-top: 22px;
-}
 .help-content ul {
   padding-left: 20px;
 }
@@ -752,9 +652,13 @@ dialog::backdrop {
 }
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 25px;
+}
+.dialog-actions .button {
+  white-space: nowrap;
 }
 #import-dialog p {
   font-size: 13px;
@@ -764,16 +668,10 @@ dialog::backdrop {
   .list th:nth-child(2) {
     width: 23%;
   }
-  .list td {
-    padding-top: 18px;
-    padding-bottom: 18px;
-  }
 }
 @media (max-width: 1150px) {
   .sidebar {
     width: 195px;
-    padding-left: 17px;
-    padding-right: 17px;
   }
   .page {
     margin-left: 195px;
@@ -784,35 +682,16 @@ dialog::backdrop {
   main {
     padding: 30px 25px;
   }
-  .brand {
-    font-size: 18px;
-  }
-    .total-card {
-    min-width: 250px;
-    padding: 16px;
-    gap: 13px;
-  }
-  .hero .hero-title {
-    font-size: 28px;
-  }
   .raw-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 @media (max-width: 800px) {
   .sidebar {
-    border-right: 0;
     align-content: start;
-  }
-  .brand {
-    font-size: 18px;
-  }
-  .brand small {
-    font-size: 8px;
   }
     nav {
     display: flex;
-    gap: 5px;
   }
   .nav-item {
     padding: 8px 10px;
@@ -832,12 +711,7 @@ dialog::backdrop {
     margin-left: 0;
   }
   .topbar {
-    height: auto;
-    min-height: 65px;
     gap: 10px;
-  }
-  .topbar > div:first-child {
-    display: none;
   }
   .tools {
     width: 100%;
@@ -849,17 +723,8 @@ dialog::backdrop {
   main {
     padding: 25px 16px;
   }
-  .hero {
-    gap: 20px;
-  }
-  .title-group p {
-    font-size: 10px;
-  }
   .filter-top {
     flex-direction: column;
-  }
-  .search-wrap {
-    max-width: none;
   }
   .location-filter {
     grid-column: span 2;
@@ -873,21 +738,8 @@ dialog::backdrop {
     .raw-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .source-footer {
-    line-height: 1.9;
-  }
   .nav-icon {
     width: 19px;
-  }
-  .category-icon {
-    width: 38px;
-    height: 38px;
-  }
-  .title-group {
-    gap: 10px;
-  }
-  .title-group h2 {
-    font-size: 18px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -969,8 +821,7 @@ main {
 .filters {
   border-radius: 6px;
 }
-.filter-grid label,
-.list-toolbar label {
+.filter-grid label {
   font-size: 12px;
   color: var(--sub);
 }
@@ -1108,10 +959,6 @@ main {
 }
 .dish-list th:nth-child(5) {
   width: 29%;
-}
-.dish-cost {
-  font-size: 12px;
-  margin-bottom: 6px;
 }
 .gain {
   color: var(--green);
@@ -1368,7 +1215,6 @@ th[aria-sort="descending"] {
   }
   .search-wrap {
     flex: auto;
-    width: 100%;
   }
   .segments button {
     padding: 6px 10px;
@@ -1378,9 +1224,6 @@ th[aria-sort="descending"] {
   }
   .list-toolbar #result-note {
     margin: 0;
-  }
-  .tools {
-    flex-wrap: wrap;
   }
   .list th:first-child,
   .list td:first-child {
@@ -1456,10 +1299,6 @@ th[aria-sort="descending"] {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-#time-context {
-  color: var(--text);
-  font-size: 12px;
-}
 .release-log {
   margin-top: 24px;
   padding: 16px;
@@ -1470,12 +1309,6 @@ th[aria-sort="descending"] {
   font-size: 14px;
   line-height: 1.8;
   overflow-wrap: anywhere;
-}
-.release-log summary {
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.6;
 }
 .release-log h3 {
   font-size: 14px;
@@ -1508,7 +1341,9 @@ th[aria-sort="descending"] {
   min-height: 190px;
   padding: 10px;
   font: inherit;
-  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
   border-radius: 8px;
 }
 .tools {
@@ -1604,11 +1439,6 @@ body:has(dialog[open]) {
 .home-intro h1 {
   font-size: 28px;
 }
-.home-intro > p {
-  grid-column: 1 / -1;
-  margin: 0 0 6px;
-  color: var(--sub);
-}
 .home-summary {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1640,11 +1470,6 @@ body:has(dialog[open]) {
   font-size: 16px;
   font-weight: 600;
 }
-.home-card p {
-  font-size: 12px;
-  color: var(--sub);
-  min-height: 40px;
-}
 .home-card strong {
   font-size: 23px;
 }
@@ -1656,7 +1481,7 @@ body:has(dialog[open]) {
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.home-guide ol {
+.home-guide :is(ul, ol) {
   padding-left: 22px;
 }
 .home-actions {
@@ -1683,9 +1508,6 @@ body:has(dialog[open]) {
 @media (max-width: 420px) {
   .home-grid {
     grid-template-columns: 1fr;
-  }
-  .home-card p {
-    min-height: 0;
   }
 }
 .home-progress {
@@ -1735,7 +1557,7 @@ body:has(dialog[open]) {
 }
 .filter-scroll {
   min-width: 0;
-  max-width: 100%;
+  max-width: calc(100% + 8px);
   overflow: visible;
   padding: 4px;
   margin: -4px -4px 4px;
@@ -1820,7 +1642,7 @@ body:has(dialog[open]) {
 }
 #use-current-time {
   margin-right: auto;
-  padding-left: 0;
+  border: 1px solid var(--line-strong);
 }
 #clear-filters {
   margin-left: auto;
@@ -1832,12 +1654,6 @@ body:has(dialog[open]) {
 }
 .filter-actions .text-button:hover {
   background: var(--track);
-}
-.filter-scroll-hint {
-  display: none;
-  margin: 3px 0 0;
-  font-size: 11px;
-  color: var(--sub);
 }
 @media (max-width: 800px) {
   .filters {
@@ -1885,9 +1701,6 @@ body:has(dialog[open]) {
     font-size: 16px;
     padding: 0 26px 0 8px;
   }
-  .filter-scroll-hint {
-    display: block;
-  }
   .availability-options {
     margin-top: 10px;
   }
@@ -1901,10 +1714,7 @@ body:has(dialog[open]) {
     padding: 8px;
   }
   #use-current-time {
-    flex-basis: 100%;
     margin: 0;
-    padding-left: 0;
-    text-align: left;
   }
   #clear-filters {
     margin-left: auto;
@@ -1970,21 +1780,11 @@ body:has(dialog[open]) {
   opacity: 0.35;
 }
 .release-pagination > span {
+  min-width: 4em;
+  text-align: center;
   font-size: 12px;
   white-space: nowrap;
   color: var(--sub);
-}
-.release-source-notes {
-  margin-top: 12px;
-}
-.release-source-notes h3 {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--sub);
-}
-.source-footer .release-source-notes p {
-  font-size: 12px;
-  line-height: 1.8;
 }
 @media (max-width: 800px) {
   .release-pages {
@@ -1992,13 +1792,7 @@ body:has(dialog[open]) {
   }
   .release-pagination .button {
     font-size: 11px;
-    padding: 6px 8px;
   }
-}
-.source-footer .site-update-note {
-  margin: 0 0 10px;
-  color: var(--text);
-  font-size: 12px;
 }
 .site-tagline {
   text-align: center;
@@ -2043,16 +1837,6 @@ body:has(dialog[open]) {
   .release-pagination .button {
     min-height: 40px;
   }
-}
-.source-footer .release-source-notes {
-  width: 100%;
-}
-.release-source-notes h3 {
-  margin: 0 0 6px;
-}
-.source-footer .release-source-notes p {
-  margin: 4px 0;
-  color: var(--sub);
 }
 main > .site-update-note {
   text-align: center;
@@ -2105,7 +1889,7 @@ main > .site-update-note {
   padding: 16px 20px;
   margin-bottom: 14px;
 }
-.home-guide ol {
+.home-guide :is(ul, ol) {
   margin: 10px 0;
 }
 .home-guide li {
@@ -2146,11 +1930,6 @@ main > .site-update-note {
   display: block;
   color: var(--muted); /* v1.3.1：頁尾說明原本用 --faint 太淡 */
 }
-.source-footer .release-source-notes {
-  margin: 0 0 8px;
-}
-.source-footer .release-source-notes h3,
-.source-footer .release-source-notes p,
 .source-footer > p {
   font-family: inherit;
   font-size: inherit;
@@ -2174,8 +1953,6 @@ main > .site-update-note {
 .calculator-controls label {
   display: grid;
   gap: 6px;
-  color: var(--muted);
-  font-size: 13px;
 }
 .calculator-view select,
 .calculator-view input {
@@ -2220,9 +1997,14 @@ main > .site-update-note {
 }
 .kind-filter legend {
   padding: 0;
+  font-size: 12px;
+  line-height: 20px;
 }
 .kind-toggle {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   width: 100%;
   height: 42px;
   margin-top: 6px;
@@ -2244,7 +2026,6 @@ main > .site-update-note {
   z-index: 1000;
   top: 0;
   left: 0;
-  min-width: 190px;
   width: max-content;
   max-width: min(260px, calc(100vw - 16px));
   max-height: min(280px, calc(100vh - 24px));
@@ -2287,10 +2068,6 @@ main > .site-update-note {
   flex: 1.5 1 0;
 }
 @media (max-width: 650px) {
-  .calculator-view {
-    margin: 14px 8px;
-    padding: 16px;
-  }
   .calculator-controls {
     grid-template-columns: 1fr;
   }
@@ -2310,7 +2087,6 @@ main > .site-update-note {
 .calc-comparison-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
 }
 .calc-material-table th,
 .calc-material-table td,
@@ -2325,8 +2101,7 @@ main > .site-update-note {
 }
 .calc-material-table th:first-child,
 .calc-material-table td:first-child,
-.calc-star-table th:first-child,
-.calc-star-table td:first-child {
+.calc-star-table th:first-child {
   text-align: left;
 }
 .calc-material-table thead,
@@ -2354,9 +2129,6 @@ main > .site-update-note {
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.calc-star-table {
-  margin-top: 12px;
-}
 .calc-comparison-table th,
 .calc-comparison-table td {
   text-align: center;
@@ -2380,13 +2152,6 @@ main > .site-update-note {
   }
   .calc-material-table {
     min-width: 490px;
-  }
-  .calc-table-scroll {
-    overflow-x: auto;
-  }
-  .calc-star-table,
-  .calc-comparison-table {
-    font-size: 11px;
   }
   .calc-star-table th,
   .calc-star-table td,
@@ -2538,19 +2303,9 @@ main > .site-update-note {
   background: var(--slate-soft);
   color: var(--slate-ink);
 }
-.calc-card > #calc-materials-a,
-.calc-card > #calc-materials-b,
-.calc-card > #calc-summary-a,
-.calc-card > #calc-summary-b,
-.calc-card > #calc-stars-a,
-.calc-card > #calc-stars-b,
 .calc-card > .calc-actions {
   margin-left: 18px;
   margin-right: 18px;
-}
-.calc-card > #calc-materials-a,
-.calc-card > #calc-materials-b {
-  margin-top: 14px;
 }
 .calc-table-scroll {
   overflow-x: auto;
@@ -2621,10 +2376,6 @@ main > .site-update-note {
   background: var(--soft);
   border: 1px solid var(--track);
   border-radius: 10px;
-}
-.calc-recipe-summary > div + div {
-  padding-left: 12px;
-  border-left: 1px solid var(--line-strong);
 }
 .calc-recipe-summary span {
   font-size: 11px;
@@ -2711,6 +2462,8 @@ main > .site-update-note {
   align-self: end;
 }
 .calculator-view .calc-dish-select {
+  width: 100%;
+  min-width: 0;
   height: 38px;
   min-height: 38px;
   padding: 6px 10px;
@@ -2769,10 +2522,6 @@ main > .site-update-note {
   gap: 10px;
   color: var(--sub);
   font-size: 12px;
-}
-.calc-actions select {
-  min-width: 180px;
-  height: 36px;
 }
 .calc-compare-section {
   margin-top: 20px;
@@ -2866,12 +2615,6 @@ main > .site-update-note {
     font-size: 10px;
     padding: 5px 7px;
   }
-  .calc-card > #calc-materials-a,
-  .calc-card > #calc-materials-b,
-  .calc-card > #calc-summary-a,
-  .calc-card > #calc-summary-b,
-  .calc-card > #calc-stars-a,
-  .calc-card > #calc-stars-b,
   .calc-card > .calc-actions {
     margin-left: 12px;
     margin-right: 12px;
@@ -2889,14 +2632,24 @@ main > .site-update-note {
     margin: 0 -10px 10px;
     padding: 13px 10px;
   }
+  /* 單價、小計、利潤都要直接看得到，不用左右滑 */
   .calc-material-table {
-    min-width: 455px;
+    min-width: 0;
+  }
+  .calc-material-table :is(th, td) {
+    padding-inline: 3px;
+  }
+  .calc-material-table input {
+    padding-inline: 4px;
+  }
+  .calc-material-table :is(th, td):first-child {
+    width: 30%;
   }
   .calc-comparison-table {
     min-width: 640px;
   }
   .calc-star-table {
-    min-width: 340px;
+    min-width: 0;
   }
 }
 
@@ -2904,10 +2657,6 @@ main > .site-update-note {
   .calculator-view {
     padding: 16px 20px;
     margin: 12px auto;
-  }
-  .calculator-heading {
-    margin-bottom: 10px;
-    padding-bottom: 10px;
   }
   .calculator-heading .calc-h1-title {
     font-size: 24px;
@@ -3013,9 +2762,6 @@ main > .site-update-note {
 .calc-comparison-table tbody tr > td.calc-negative {
   color: var(--danger-ink);
 }
-.calc-compare-section > .calc-note {
-  color: var(--sub);
-}
 
 /* ======== 穩定版面配置（避免載入時跳動） ======== */
 /* Stack versions in one grid cell so pagination keeps the same position. */
@@ -3056,12 +2802,6 @@ main > .site-update-note {
   border-radius: 12px;
   background: var(--soft);
   color: var(--text);
-}
-.calc-quick-guide h2 {
-  font-size: 14px;
-  letter-spacing: 0.03em;
-  margin: 0 0 10px;
-  color: var(--deep);
 }
 .calc-quick-guide ol {
   list-style: none;
@@ -3345,38 +3085,11 @@ main > .site-update-note {
     min-width: 0;
   }
   .sidebar .nav-item {
-    width: 100%;
-    min-width: 0;
-    min-height: 44px;
-    flex: none;
-    margin: 0;
-    padding: 8px 4px;
-    gap: 5px;
-    justify-content: center;
-    border-radius: 10px;
     line-height: 1.4;
-    white-space: nowrap;
   }
   .sidebar .nav-item:not(.active) {
     background: var(--pale);
     color: var(--deep);
-  }
-  .sidebar .nav-item.active {
-    background: var(--green);
-    color: var(--on-accent);
-  }
-  .sidebar .nav-icon {
-    width: 20px;
-    height: 20px;
-    flex: 0 0 20px;
-    font-size: 20px;
-    line-height: 1;
-  }
-  .sidebar .nav-icon svg {
-    width: 20px;
-    height: 20px;
-  }
-  .sidebar .nav-count {
   }
   .sidebar #nav-calculator,
   .sidebar .panel-nav {
@@ -3482,7 +3195,6 @@ body:not(.is-ready) > :not(.load-error) {
     width: 100%;
   }
   #save-state { margin: 0 auto 0 0; font-size: 10px; white-space: nowrap; }
-  .topbar .button { min-height: 38px; padding: 6px 9px; font-size: 11px; white-space: nowrap; }
   .topbar .icon-button { width: 38px; height: 38px; flex: none; }
 
   main { padding: 18px 12px 24px; }
@@ -3493,10 +3205,8 @@ body:not(.is-ready) > :not(.load-error) {
     margin-bottom: 18px;
   }
   .hero .hero-title { font-size: 21px; letter-spacing: 0; line-height: 1.35; }
-  .total-card { min-width: 0; width: 100%; padding: 10px 14px; gap: 10px; border-radius: 11px; }
+  .total-card { min-width: 0; width: 100%; padding: 0; gap: 10px; border-radius: 11px; }
   .total-card strong { font-size: 23px; }
-  .ring { width: 44px; height: 44px; }
-  .ring span { width: 36px; height: 36px; font-size: 10px; }
 
   .collection {
     overflow: visible;
@@ -3510,7 +3220,7 @@ body:not(.is-ready) > :not(.load-error) {
   .category-icon { width: 36px; height: 36px; border-radius: 10px; }
   .category-icon svg { width: 22px; height: 22px; }
   .title-group h2 { font-size: 16px; letter-spacing: 0; }
-  .category-progress { width: 96px; font-size: 10px; }
+  .category-progress { width: auto; min-width: 96px; font-size: 11px; white-space: nowrap; }
 
   .filters {
     margin: 0;
@@ -3550,7 +3260,6 @@ body:not(.is-ready) > :not(.load-error) {
     border-radius: 8px;
     font-size: 14px;
   }
-  .filter-scroll-hint { display: none; }
   .availability-options { flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
   .availability-options .five-star-filter { min-height: 40px; font-size: 12px; }
   #availability-filter { margin-left: 0; }
@@ -3565,7 +3274,7 @@ body:not(.is-ready) > :not(.load-error) {
     font-size: 11px;
     line-height: 1.35;
   }
-  #use-current-time { grid-column: 1 / -1; margin: 0; text-align: left; }
+  #use-current-time { grid-column: 1 / -1; margin: 0; }
   #clear-filters { margin: 0; }
 
   .list-toolbar { min-height: 50px; padding: 14px 2px 8px; gap: 8px; }
@@ -3606,7 +3315,6 @@ body:not(.is-ready) > :not(.load-error) {
   .sidebar .nav-item,
   .sidebar #nav-calculator,
   .sidebar .panel-nav { min-width: 58px; flex-basis: 58px; }
-  .topbar .button { padding-inline: 7px; }
 }
 
 /* ======== 手機版：網頁式展開分類選單（僅 800px 以下） ======== */
@@ -3693,10 +3401,6 @@ body:not(.is-ready) > :not(.load-error) {
 .source-footer {
   font-size: 11px;
   line-height: 1.85;
-}
-.source-footer .release-source-notes h3 {
-  font-size: 12px;
-  font-weight: 600;
 }
 
 /* ======== 成就與寵物：獨立頁面（外框沿用成本計算機的 .calculator-view） ======== */
@@ -3928,9 +3632,6 @@ body:not(.is-ready) > :not(.load-error) {
   display: block;
   color: var(--muted);
 }
-.pet-food.is-done .pet-food-name {
-  color: var(--green);
-}
 .pet-pref {
   display: flex;
   flex: 0 0 auto;
@@ -4104,38 +3805,9 @@ body:not(.is-ready) > :not(.load-error) {
   box-shadow: none;
   color: var(--m-text);
 }
-#achievements-view .calculator-heading,
-#pets-view .calculator-heading {
-  margin-bottom: 20px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--m-line);
-}
-#achievements-view .calc-kicker,
-#pets-view .calc-kicker {
-  margin-bottom: 4px;
-  color: var(--m-faint);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-#achievements-view .calculator-heading h1,
-#pets-view .calculator-heading h1 {
-  margin-bottom: 6px;
-  font-size: clamp(24px, 3vw, 30px);
-  font-weight: 700;
-  letter-spacing: 0;
-  color: var(--m-text);
-}
-#achievements-view .calculator-heading p,
-#pets-view .calculator-heading p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--m-sub);
-}
 .achievement-meter {
   height: 4px;
   border-radius: 999px;
-  background: var(--bg);
   overflow: hidden;
   margin: 0 18px 4px;
 }
@@ -4143,7 +3815,6 @@ body:not(.is-ready) > :not(.load-error) {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--green);
   transition: width 0.25s ease;
 }
 
@@ -4360,8 +4031,6 @@ body:not(.is-ready) > :not(.load-error) {
 #pets-view .pet-tab:hover {
   background: var(--m-soft);
 }
-#pets-view .pet-tab.active {
-}
 #pets-view .pet-type-badge.pet-cat {
   background: var(--cat-soft);
   color: var(--cat-ink);
@@ -4396,9 +4065,6 @@ body:not(.is-ready) > :not(.load-error) {
   font-size: 13px;
   transition: color 0.15s, background-color 0.15s, border-color 0.15s;
 }
-#pets-view .pet-actions .pet-delete:hover {
-  color: var(--m-like);
-}
 #pets-view .pet-toolbar {
   padding: 14px 18px;
   border-bottom: 1px solid var(--m-line);
@@ -4416,7 +4082,7 @@ body:not(.is-ready) > :not(.load-error) {
   padding: 3px;
   border: 0;
   border-radius: 10px;
-  background: var(--m-soft);
+  background: var(--track);
 }
 #pets-view .pet-toolbar .segments button {
   border-radius: 8px;
@@ -4424,7 +4090,7 @@ body:not(.is-ready) > :not(.load-error) {
 }
 #pets-view .pet-toolbar .segments button.active {
   background: var(--paper);
-  color: var(--m-text);
+  color: var(--green);
   box-shadow: 0 1px 2px #0000000f;
 }
 
@@ -4458,9 +4124,7 @@ body:not(.is-ready) > :not(.load-error) {
 #pets-view .pet-pref {
   gap: 2px;
   padding: 3px;
-  border: 0;
   border-radius: 10px;
-  background: var(--m-soft);
 }
 #pets-view .pet-pref .pet-choice,
 #pets-view .pet-pref .pet-choice + .pet-choice {
@@ -4469,12 +4133,8 @@ body:not(.is-ready) > :not(.load-error) {
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--m-faint);
   font-size: 13px;
   font-weight: 400;
-}
-#pets-view .pet-pref .pet-choice:hover {
-  color: var(--m-text);
 }
 #pets-view .pet-pref .pet-choice.active {
   background: var(--paper);
@@ -4482,17 +4142,8 @@ body:not(.is-ready) > :not(.load-error) {
   font-weight: 600;
   box-shadow: 0 1px 2px #00000014;
 }
-#pets-view .pet-pref .pet-like.active {
-  color: var(--m-like);
-}
-#pets-view .pet-pref .pet-none.active {
-  color: var(--m-sub);
-}
 #pets-view .pet-meter {
   margin: 0 18px 14px;
-}
-#pets-view .pet-meter i {
-  background: var(--m-like);
 }
 
 @media (max-width: 800px) {
@@ -4520,8 +4171,6 @@ body:not(.is-ready) > :not(.load-error) {
   }
 }
 
-/* 寵物：食物分組標題（河魚／湖魚／海魚、果醬、料理…） */
-
 /* 寵物：魚類食物在名稱旁顯示出沒地點 */
 .pet-food-name .pet-food-where {
   display: inline;
@@ -4537,17 +4186,9 @@ body:not(.is-ready) > :not(.load-error) {
   }
 }
 
-/* 寵物：說明補充與每隻寵物的備註欄 */
-#pets-view .calculator-heading .pet-hint {
-  margin-top: 8px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--soft);
-  font-size: 13px;
-  color: var(--muted);
-}
 /* 寵物：每樣食物的備註（例如要餵幾隻） */
 #pets-view .pet-food-note {
+  text-overflow: ellipsis;
   flex: 0 1 180px;
   width: 180px;
   min-width: 0;
@@ -4581,8 +4222,6 @@ body:not(.is-ready) > :not(.load-error) {
     order: 3;
     width: 100%;
     height: 38px;
-    border-color: var(--m-line);
-    background: var(--paper);
     font-size: 16px;
   }
 }
@@ -4595,7 +4234,9 @@ body:not(.is-ready) > :not(.load-error) {
 }
 #pets-view .pet-name-edit {
   width: 10em;
-  max-width: 100%;
+  min-width: 4em;
+  max-width: calc(100% + 8px);
+  text-overflow: ellipsis;
   height: 34px;
   min-height: 34px;
   margin: 0 0 0 -8px;
@@ -4624,17 +4265,11 @@ body:not(.is-ready) > :not(.load-error) {
 /* 寵物：每行最後的「+」，按下才展開備註欄 */
 #pets-view .pet-note-add {
   flex: 0 0 auto;
-  display: inline-grid;
   place-items: center;
-  width: 32px;
   height: 32px;
   min-height: 32px;
   padding: 0;
-  border: 1px solid transparent;
   border-radius: 8px;
-  background: none;
-  color: var(--m-faint);
-  font-size: 18px;
   font-weight: 400;
   line-height: 1;
   cursor: pointer;
@@ -4655,10 +4290,6 @@ body:not(.is-ready) > :not(.load-error) {
     flex: 1 1 0;
     min-width: 0;
   }
-  #pets-view .pet-note-add {
-    width: 38px;
-    height: 38px;
-  }
 }
 /* 寬螢幕：有備註時，備註欄換到下一行整行顯示；右側保留「+」的位置讓按鈕對齊 */
 @media (min-width: 801px) {
@@ -4669,14 +4300,6 @@ body:not(.is-ready) > :not(.load-error) {
     flex: 1 1 100%;
     order: 3;
     width: 100%;
-  }
-  #pets-view .pet-food:has(.pet-food-note) .pet-pref {
-    margin-right: 44px;
-  }
-}
-@media (max-width: 800px) {
-  #pets-view .pet-food:has(.pet-food-note) .pet-pref {
-    margin-right: 46px;
   }
 }
 
@@ -4814,7 +4437,7 @@ body:not(.is-ready) > :not(.load-error) {
     font-size: 12px;
   }
   .collection > .table-wrap > .list > tbody > tr.item > td:nth-child(4) .number {
-    display: inline;
+    display: inline-block;
     margin-left: 6px;
   }
   /* 烹飪：「解鎖：…」換到食材下一行 */
@@ -4824,6 +4447,12 @@ body:not(.is-ready) > :not(.load-error) {
   }
   .collection > .table-wrap > .list > tbody > tr.item > td:nth-child(4) .info-text {
     display: inline;
+    margin-right: 4px;
+  }
+  /* 烹飪：食材之間留間隔，換行時不拆開名稱和數量 */
+  .collection > .table-wrap > .list.dish-list > tbody > tr.item > td:nth-child(4) .info-text {
+    display: inline-block;
+    margin-right: 10px;
   }
   .collection > .table-wrap > .list > tbody > tr.item .weather-symbols {
     display: inline-flex;
@@ -5008,12 +4637,10 @@ body:not(.is-ready) > :not(.load-error) {
   .filters .filter-grid .kind-filter > .kind-toggle {
     margin-top: 5px;
   }
-  .filters .filter-scroll-hint,
   .filters .five-star-note,
   .filters #bird-five-star-note {
     font-size: 12px;
   }
-  .filters .button,
   .filters .text-button {
     font-size: 13px;
   }
@@ -5023,6 +4650,7 @@ body:not(.is-ready) > :not(.load-error) {
  * 改成和 640px 以下一樣的網格：641～800px 三欄、640px 以下兩欄；地點跨兩欄 */
 @media (max-width: 800px) {
   .filters .filter-scroll {
+    max-width: 100%;
     overflow: visible;
     padding: 0;
     margin: 0;
@@ -5051,9 +4679,6 @@ body:not(.is-ready) > :not(.load-error) {
     width: 100%;
     height: 44px;
     margin-top: 5px;
-  }
-  .filters .filter-scroll-hint {
-    display: none;
   }
   /* 「僅五星」與「當前可獲取」靠左排在一起，不再一左一右 */
   .filters .availability-options {
@@ -5184,6 +4809,10 @@ body:not(.is-ready) > :not(.load-error) {
   font-size: 13px;
   color: var(--muted);
 }
+/* 寵物只有「N 隻」，沒有進度條，不留寬度才會靠右 */
+#pets-view .category-progress {
+  min-width: 0;
+}
 .panel-desc {
   margin: 0 0 18px;
 }
@@ -5228,9 +4857,9 @@ body:not(.is-ready) > :not(.load-error) {
 
 /* ======== 分類標籤（v1.3.1） ========
  * 每一類固定一個色相，不跟主題主色走，任何配色、淺色或夜間都看得出來：
- *   類型：作物＝橄欖綠（--crop-*）、花卉＝與「花色」同一組（--purple-*，紫色系主題下自動改玫瑰）
+ *   類型：作物＝橄欖綠（--crop-*）、花卉＝--purple-*（紫色系主題下自動改玫瑰）
  *   收錄：日常＝中性灰（--daily-*）、當前活動＝藍（--info-*）、過往活動＝灰紫（--past-*）
- *   活動相關：限定、料理台、待確認＝金（--gold-*）；花色＝--purple-*
+ *   活動相關：限定＝金（--gold-*）
  *   寵物：貓＝橘（--cat-*）、狗＝藍灰（--dog-*）
  * 框線一律由文字色與底色混出，夜間版色票在 css/themes.css。 */
 .badge.type-crop {
@@ -5238,16 +4867,12 @@ body:not(.is-ready) > :not(.load-error) {
   color: var(--crop-ink);
   border: 1px solid color-mix(in srgb, var(--crop-ink) 22%, var(--crop-soft));
 }
-.badge.type-flower,
-.badge.color {
+.badge.type-flower {
   background: var(--purple-soft);
   color: var(--purple-ink);
   border: 1px solid color-mix(in srgb, var(--purple-ink) 22%, var(--purple-soft));
 }
-.badge.event,
-.badge.limited,
-.badge.station,
-.badge.unknown {
+.badge.limited {
   background: var(--gold-soft);
   color: var(--gold-ink);
   border: 1px solid color-mix(in srgb, var(--gold-ink) 25%, var(--gold-soft));
@@ -5301,6 +4926,9 @@ body:not(.is-ready) > :not(.load-error) {
   }
   .filters:not(.is-open) > :not(.filter-top) {
     display: none !important;
+  }
+  .filters:not(.is-open) > .filter-top {
+    margin-bottom: 0;
   }
 }
 
@@ -5451,7 +5079,7 @@ body:not(.is-ready) > :not(.load-error) {
 }
 
 /* ======== 記錄資料問題：操作按鈕與聯絡區 ======== */
-#report-dialog .report-intro { margin-top: 0; line-height: 1.75; }
+#report-dialog .report-intro { margin-top: 12px; line-height: 1.75; }
 #report-dialog .report-intro strong { color: var(--deep); }
 #report-dialog label[for="report-text"] { display: block; margin: 14px 0 6px; font-size: 13px; color: var(--sub); }
 .report-actions {
@@ -5497,3 +5125,87 @@ body:not(.is-ready) > :not(.load-error) {
   .report-actions .button { flex: 1 1 0; }
 }
 
+/* ======== 版面檢查後的調整 ======== */
+/* 選單打開時箭頭朝上，和「篩選條件」一致 */
+.menu-toggle .arrow, .kind-toggle .arrow { flex: none; transition: transform 0.15s; }
+.menu-toggle[aria-expanded="true"] .arrow, .kind-toggle[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+/* 展開的詳情：標題間距一致，最上面不留空白和孤立的橫線 */
+.detail-row h4 { margin: 14px 0 6px; }
+.detail-row td > h4:first-child { margin-top: 0; }
+.detail-row td > .bird-five-info:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.calc-material-table tbody tr:last-child td { border-bottom: 0; }
+/* 說明文字最後一行不要只剩一個字 */
+.storage-note p, .panel-desc > p, .home-guide li, .help-content li { text-wrap: pretty; }
+/* 頁尾連結：關於本站、資料來源與更新、回報錯誤 */
+.source-footer { text-align: center; }
+.source-footer > p:last-child { font-size: 12px; }
+.foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin-bottom: 8px; }
+.foot-nav button {
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.info-content { margin: 10px 0 16px; font-size: 14px; line-height: 1.8; }
+.info-content p { margin: 0 0 10px; }
+.info-content h3 { margin: 18px 0 6px; font-size: 14px; }
+/* 名字框跟著字數變寬：長名字看得完整，短名字和「改名／刪除」同一行 */
+@supports (field-sizing: content) {
+  #pets-view .pet-name-edit { width: auto; field-sizing: content; }
+}
+/* 首頁：沒有進度條的卡片補上同樣高度，同一排標題才會齊 */
+@media (min-width: 641px) {
+  .home-card:not(:has(.bar))::after { content: ""; display: block; height: 14px; }
+}
+@media (max-width: 800px) {
+  .title-group h2, #achievements-title, #pets-title { font-size: 18px; }
+  .calculator-heading .calc-h1-title { font-size: 20px; letter-spacing: 0; }
+  .calc-card-dynamic > div[id^="calc-"] { margin-inline: 12px; }
+  .calc-star-table thead th { padding-inline: 7px; }
+  #calculator-view .calc-select-controls { margin-top: 0; }
+  /* 長名字縮短成「…」，「貓／狗」標籤和「改名／刪除」都留在同一行（完整名字在上方標籤） */
+  #pets-view .pet-name-head { max-width: calc(100% - 45px - 134px); }
+  #pets-view .pet-name-edit { min-width: 0; }
+  /* 已完成的列底色較深，標籤和小字要跟著調整才看得清楚 */
+  .collection > .table-wrap > .list > tbody > tr.item.complete :is(.bird-general-conditions, .bird-whistle-info) > strong::before { background: var(--paper); }
+  .collection > .table-wrap > .list > tbody > tr.item.complete > td::before { color: var(--muted); }
+  /* 觀鳥「五星時段」換行後對齊上一行文字，不要跑到標籤底下 */
+  .collection > .table-wrap > .list > tbody > tr.item .bird-five-conditions { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .collection > .table-wrap > .list > tbody > tr.item .bird-five-conditions > :not(strong) { grid-column: 2; }
+}
+@media (max-width: 640px) {
+  .report-field { min-height: 300px; }
+  /* 五個星級的售價固定五欄，★5 不會單獨掉一行 */
+  .raw-grid.fish-prices:has(.raw-pair:nth-child(5)) { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .raw-grid.fish-prices:has(.raw-pair:nth-child(5)) .raw-pair { flex-direction: column; gap: 2px; }
+}
+@media (max-width: 400px) {
+  .dialog-actions { gap: 8px; }
+  .dialog-actions .button { padding-inline: 10px; }
+  /* 最窄的手機：三選一佔滿一行，「＋ 備註」排到下一行 */
+  #pets-view .pet-pref { flex: 1 1 100%; }
+  #pets-view .pet-food:has(.pet-food-note) .pet-pref { margin-right: 0; }
+}
+
+/* 平板：料理利潤比較表縮到容器內，五星利潤不用橫捲就看得到 */
+@media (min-width: 641px) and (max-width: 900px) {
+  .calc-comparison-table { min-width: 0; }
+  .calc-comparison-table :is(th, td) { padding-inline: 6px; word-break: keep-all; }
+}
+@media (max-width: 640px) {
+  .calc-material-table thead th { white-space: nowrap; }
+}
+
+/* 有左側選單、但視窗不夠寬時：篩選欄位排三欄，標題才不會疊在一起、選項才看得完整 */
+@media (min-width: 801px) and (max-width: 1000px) {
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

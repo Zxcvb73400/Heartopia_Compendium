@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFF8F0">
+<title>心動小鎮五星圖鑑｜手帳外觀</title>
+<link rel="icon" href="img/favicon.ico" sizes="96x96">
+<link rel="icon" href="img/favicon-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="img/favicon.svg?v=2026-11-27.1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="stylesheet" href="css/ui/base.css?v=2026-12-26.16">
+<link rel="stylesheet" href="css/ui/daily.css?v=2026-12-26.12">
+<link rel="stylesheet" href="css/ui/cloud.css?v=2026-12-26.4">
+<link rel="stylesheet" href="css/ui/journal.css?v=2026-12-26.29">
+<link rel="stylesheet" href="css/ui/expiring.css?v=2026-12-26.3">
+<script src="js/ui/appearance.js?v=2026-12-26.4"></script>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <button type="button" class="brand" data-go="home"><img class="logo" src="img/apple-touch-icon.png" alt=""> 心動小鎮五星圖鑑</button>
+  <nav class="main-nav" id="mainNav">
+    <button type="button" data-go="home" class="on">首頁</button>
+    <button type="button" data-go="tracker">圖鑑追蹤</button>
+    <button type="button" data-go="calc">料理計算機</button>
+    <button type="button" data-go="ach">成就</button>
+    <button type="button" data-go="pets">寵物</button>
+    <button type="button" data-go="redeem">兌換碼</button>
+  </nav>
+  <div class="gsearch" id="gsearch">
+    <input id="gq" type="search" placeholder="搜尋全部圖鑑…" autocomplete="off" aria-label="搜尋全部圖鑑">
+    <div class="gres" id="gres" hidden></div>
+  </div>
+  <div class="actions">
+    <button type="button" class="ibtn gbtn" id="gbtn" title="搜尋" aria-label="搜尋" aria-expanded="false"><i class="ic m-search" aria-hidden="true"></i></button>
+    <div class="pos">
+      <button type="button" class="ibtn" id="backupBtn" title="匯出備份" aria-label="匯出備份"><i class="ic m-save" aria-hidden="true"></i><span class="dot" id="backupDot" hidden></span></button>
+      <div class="backup-tip" id="backupTip" hidden>已累積 10 筆變更，記得匯出備份</div>
+    </div>
+    <button type="button" class="ibtn" id="importBtn" title="匯入進度" aria-label="匯入進度"><i class="ic m-load" aria-hidden="true"></i></button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <div class="uipick">
+      <button type="button" class="ibtn" id="uiBtn" title="切換外觀" aria-label="切換外觀" aria-haspopup="true" aria-expanded="false"><i class="ic m-palette" aria-hidden="true"></i></button>
+      <div class="uimenu" id="uiMenu" hidden>
+        <div class="uim-h">外觀</div>
+        <button type="button" data-ui="orig"><b>原版</b><i>✓</i></button>
+        <button type="button" data-ui="cloud"><b>圓框</b><i>✓</i></button>
+        <button type="button" data-ui="a" class="cur"><b>手帳</b><i>✓</i></button>
+        <div class="huebox">
+          <div class="hh"><span>配色</span><button type="button" id="hueReset">還原預設</button></div>
+          <input type="range" id="hue" min="0" max="359" step="1" aria-label="自選配色色相">
+        </div>
+        <div class="darkbox"><button type="button" id="darkBtn" role="switch" aria-checked="false">夜間模式<span class="tk"></span></button></div>
+      </div>
+    </div>
+    <button type="button" class="ibtn" id="helpBtn" title="使用說明" aria-label="使用說明">?</button>
+  </div>
+</div></header>
+
+<noscript><div class="load-error"><b>心動小鎮五星圖鑑</b><p>非官方玩家整理的心動小鎮收藏圖鑑。這個網站需要開啟 JavaScript 才能使用。</p></div></noscript>
+<main class="wrap">
+  <div class="total-strip" id="totalStrip" hidden></div>
+  <section class="view on" id="v-home">
+    <div class="mix">
+      <section class="paper tape record" aria-label="五星收集紀錄">
+        <div id="record"></div>
+        <div class="rec-ft">
+          <button type="button" class="entry" data-go="ach"><img src="img/st-ach.svg" alt=""><span><b>成就</b><small id="achEntry">不計入總進度</small></span></button>
+          <button type="button" class="entry" data-go="pets"><img src="img/st-paw.svg" alt=""><span><b>寵物</b><small id="petEntry">飲食紀錄</small></span></button>
+          <button type="button" class="entry" data-go="calc"><img src="img/st-calc.svg" alt=""><span><b>料理計算機</b><small>試算 · 料理材料與利潤</small></span></button>
+          <div id="codeNote"></div>
+        </div>
+      </section>
+      <div id="daily"><div id="dBody"></div></div>
+      <aside class="notes" aria-label="活動"><div id="actBar"></div></aside>
+    </div>
+    <section class="card guide" aria-label="使用介紹">
+      <div><h2><span class="hl">圖鑑可以查什麼？</span></h2>
+        <ul><li><b>釣魚／捕蟲／觀鳥</b>：依名稱、地點、天氣與時段查找。</li><li><b>園藝</b>：逐色勾選已收集的花卉、作物。</li><li><b>烹飪</b>：查食材與各星級售價，搭配成本計算機。</li><li><b>成就、寵物</b>：追蹤隱藏任務與寵物食物。</li></ul></div>
+      <div><h2><span class="hl">三步開始使用</span></h2>
+        <ol><li>選擇圖鑑與條件，找到目標。</li><li>取得五星後勾選；花卉收齊全部花色才算完成。</li><li>定期匯出 JSON 備份；換裝置時匯入。</li></ol>
+        <button type="button" class="btn" id="guideHelp">完整使用說明</button></div>
+    </section>
+    <section class="card release" aria-labelledby="releaseHeading">
+      <div class="release-top"><h2 id="releaseHeading"><span class="hl">更新紀錄</span></h2>
+        <nav class="release-nav" aria-label="更新紀錄分頁"><button type="button" class="btn" id="releaseNewer" aria-label="較新的更新">← 較新</button><span id="releasePage" aria-live="polite"></span><button type="button" class="btn" id="releaseOlder" aria-label="較舊的更新">較舊 →</button></nav></div>
+      <div id="releaseBatches"><p class="tcalm">更新紀錄載入中…</p></div>
+    </section>
+    </section>
+
+  <section class="view" id="v-tracker">
+    <div class="pin" id="pin">
+    <div class="pills" id="catPills"></div>
+    <div class="card live" id="live">
+      <span id="lvText"></span>
+      <div data-for="fish bugs birds"><span class="lbl">當前時段</span><div class="seg" id="segTime"></div></div>
+      <div data-for="fish bugs birds"><span class="lbl">天氣</span><div class="seg" id="segWx"></div></div>
+      <div data-for="plants"><span class="lbl">花卉／作物</span><div class="seg" id="segPlant"></div></div>
+      <div data-for="dishes"><span class="lbl">星級</span><div class="seg" id="segStar"></div></div>
+      <div class="live-end" data-for="fish bugs birds">
+        <button type="button" class="switch" id="five" data-for="birds" aria-pressed="false"><span class="tk"></span>僅五星</button>
+        <button type="button" class="now-btn" id="nowBtn" data-for="fish bugs birds">⟳ 現在</button>
+      </div>
+    </div>
+    </div>
+    <div class="filters">
+      <div class="search"><input id="q" type="search" placeholder="搜尋名稱、地點或食材…" aria-label="搜尋名稱、地點或食材"></div>
+      <div class="seg" id="segDone"></div>
+      <button type="button" class="adv-btn" id="advBtn">進階篩選 <span class="badge" id="advCount" hidden>0</span></button>
+    </div>
+    <div class="card adv" id="adv"></div>
+    <div class="conds" id="conds" hidden></div>
+    <div class="list-head"><span id="listCount"></span><div class="sortbar" id="sortBar"></div></div>
+    <div class="nl-scroll" id="listBox"></div>
+  </section>
+
+  <section class="view" id="v-event"></section>
+
+  <!-- 即將到期：清單由 js/ui/expiring.js 產生 -->
+  <section class="view" id="v-expiring">
+    <button type="button" class="evback" id="expiringBack">← 回首頁</button>
+    <div class="page-title"><h2><span class="hl">即將到期</span></h2><div class="seg xseg" id="expiringTodo" role="group" aria-label="完成狀態"><button type="button" class="on" aria-pressed="true">全部</button><button type="button" data-todo aria-pressed="false">未完成</button></div></div>
+    <div id="expiringList"></div>
+  </section>
+
+  <section class="view" id="v-calc">
+    <div class="page-title"><img src="img/st-calc.svg" alt=""><h2><span class="hl">料理成本計算機</span></h2><button type="button" class="ibtn" id="calcHelpBtn" title="計算機使用教學" aria-label="開啟成本計算機使用教學" aria-haspopup="dialog">?</button><p>最多選 6 道料理比較利潤；同名材料單價全域連動</p></div>
+    <div class="split">
+      <div>
+        <div class="search calc-search"><input id="calcSearch" type="search" placeholder="搜尋料理或自訂料理" autocomplete="off" aria-label="加入料理"><div class="gres" id="calcResults" hidden></div></div>
+        <div id="dishList"></div>
+      </div>
+      <div class="card cmp" id="calcCompare"></div>
+    </div>
+    <p class="hint calc-hint">利潤＝對應星級售價－每份材料成本。修改一種材料單價時，所有料理會同步更新。未維護材料單價預設為 0 金幣；限時材料標籤只表示取得受限，不代表料理停止製作。</p>
+  </section>
+
+  <section class="view" id="v-ach">
+    <div class="page-title"><img src="img/st-ach.svg" alt=""><h2><span class="hl">成就</span></h2><p id="achCount"></p></div>
+    <div class="bar"><i id="achBar"></i></div>
+    <div class="ach-grid" id="achGroups"></div>
+  </section>
+
+  <section class="view" id="v-pets">
+    <div class="page-title"><img src="img/st-paw.svg" alt=""><h2><span class="hl">寵物食譜紀錄</span></h2><p>點圖示即可切換狀態</p></div>
+    <p class="hint">吃過但沒有喜歡，就算不喜歡。如果試不出來，可能是因為愛吃與否不只跟食物種類有關，也和餵食數量有關；這裡只記錄喜歡／不喜歡，其他觀察（例如要餵幾隻）可以寫在每樣食物的備註。</p>
+    <div class="pet-pick" id="petPick"></div>
+    <form class="card pet-form" id="petForm" autocomplete="off" hidden>
+      <input id="petName" type="text" maxlength="20" placeholder="名字可留空" aria-label="名字">
+      <select id="petType" aria-label="種類"><option value="cat">貓</option><option value="dog">狗</option></select>
+      <button type="submit" class="btn pri">＋ 新增寵物</button>
+    </form>
+    <div id="petDetail"></div>
+  </section>
+
+  <section class="view" id="v-redeem">
+    <div class="page-title"><img src="img/st-redeem.svg" alt=""><h2><span class="hl">兌換碼</span></h2><p id="codeSub"></p></div>
+    <p class="hint">遊戲內「設定」＞「一般」＞「兌換碼」輸入，留意大小寫且勿留空白</p>
+    <div class="card ctool"><div class="cprog"><b id="cProg"></b><div class="bar"><i id="cBar"></i></div></div><div class="seg" id="segCode"></div></div>
+    <div class="codes" id="codeActive"></div>
+    <details class="exp" id="expBox" hidden><summary id="expSum"></summary><div class="codes" id="codeExp"></div></details>
+  </section>
+
+  <section class="view info-page" id="v-about">
+    <button type="button" class="evback" data-go="home">← 回首頁</button>
+    <div class="page-title"><h2><span class="hl">關於本站</span></h2></div>
+    <div class="card">
+      <p>本網站為玩家自製的非官方攻略／輔助工具，提供圖鑑查詢、收藏紀錄與料理成本試算，遊戲相關資料版權均歸《心動小鎮》官方所有。</p>
+      <p>收藏進度只保存在你目前使用的瀏覽器中，不會上傳，因此完全不需要登入或填寫帳號密碼。換裝置或清除瀏覽器資料前，請先匯出備份。</p>
+    </div>
+  </section>
+
+  <section class="view info-page" id="v-source">
+    <button type="button" class="evback" data-go="home">← 回首頁</button>
+    <div class="page-title"><h2><span class="hl">資料來源與更新</span></h2></div>
+    <div class="card">
+      <p>資料整理自心動小鎮非官方圖鑑百科（Guava）、Facebook、小紅書等公開平台的玩家分享，以及作者自行蒐集的遊戲資料；尚未確認的內容會標示為 N/A 或待補。</p>
+      <p>圖鑑目前<strong>依作者需求緩慢更新中</strong>。發現資料遺漏或錯誤時，歡迎使用「回報錯誤」並附上截圖告知作者。</p>
+      <p id="siteUpdated" hidden>最後更新：<time></time><span>（台灣時間）</span></p>
+      <h3>計算方式</h3>
+      <p>料理利潤＝星級售價－每份成本。成本以材料售價計算，子料理以 1 星售價計入，不計製作時間。</p>
+      <p>2～5 星售價依倍率推算時以無條件捨去計算，花卉依遊戲規則進位至 5 的倍數，可能與遊戲內數字有些許誤差。</p>
+    </div>
+  </section>
+
+  <div class="save-box"><p>紀錄進度只保存在目前瀏覽器，不會自動跨裝置同步。清除網站資料前，請先匯出備份。</p><p class="save-status" id="saveStatus" role="status"></p></div>
+</main>
+
+<footer class="site-foot">
+  <div class="foot-box">
+    <p class="site-tagline">希望我不要再重複拍到五星鳥了，阿們。</p>
+    <div class="foot-nav">
+      <button type="button" data-go="about">關於本站</button>
+      <button type="button" data-go="source">資料來源與更新</button>
+      <button type="button" id="reportBtn">回報錯誤</button>
+    </div>
+    <p>本站資訊僅供參考，不保證完全正確、完整或即時。</p>
+    <p>作者：墨染</p>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="主要頁面">
+  <button type="button" data-go="home" class="on"><img src="img/st-home.svg" alt=""><span>首頁</span></button>
+  <button type="button" data-go="tracker"><img src="img/st-fish.svg" alt=""><span>圖鑑</span></button>
+  <button type="button" data-go="calc"><img src="img/st-calc.svg" alt=""><span>計算機</span></button>
+  <button type="button" data-go="ach"><img src="img/st-ach.svg" alt=""><span>成就</span></button>
+  <button type="button" data-go="pets"><img src="img/st-paw.svg" alt=""><span>寵物</span></button>
+  <button type="button" data-go="redeem"><img src="img/st-redeem.svg" alt=""><span>兌換碼</span></button>
+</nav>
+
+<dialog id="helpDlg">
+  <div class="dlg-h"><h3>使用說明</h3><button type="button" class="ibtn" data-close aria-label="關閉">×</button></div>
+  <div class="dlg-b">
+    <h4>圖鑑可以查什麼？</h4>
+    <ul><li><b>釣魚／捕蟲／觀鳥</b>：依名稱、地點、天氣與時段查找。</li><li><b>園藝</b>：逐色勾選已收集的花卉、作物。</li><li><b>烹飪</b>：查食材與各星級售價，搭配成本計算機。</li><li><b>成就、寵物</b>：追蹤隱藏任務與寵物食物。</li></ul>
+    <h4>三步開始使用</h4>
+    <ol><li>選擇圖鑑與條件，找到目標。</li><li>取得五星後勾選；花卉收齊全部花色才算完成。</li><li>定期匯出 JSON 備份；換裝置時匯入。</li></ol>
+    <h4>瀏覽設定</h4>
+    <p>重新開啟網頁時會回到上次瀏覽的頁面，並沿用上次的篩選，只有時段會改回現在的時段。愛好等級各分類分開記憶，預設為 10 等（含）以下，最高可選到 14 等。</p>
+    <h4>詳細說明</h4>
+    <details class="topic"><summary>記錄五星與花色</summary><div><ol><li>選擇圖鑑分類，再依名稱、地點或食材搜尋。</li><li>取得五星後，勾選該項目，首頁會同步顯示收藏進度。</li><li>花卉可展開逐一勾選花色；點花名前的五星會全選，再點一次則全部取消。收齊全部花色才算完成，作物按每種五星記錄。</li></ol></div></details>
+    <details class="topic"><summary>篩選條件與出沒時間</summary><div><ul><li><strong>初始條件：</strong>10 等及以下、全部收錄類型、晴天與開啟時的本機時段。之後修改的篩選會記住，重新整理或下次開啟時沿用；只有時段會改回當下的本機時段，搜尋文字會清空。</li><li><strong>當前可獲取與當前可製作（烹飪）：</strong>「當前可獲取」是日常或進行中活動的料理；「當前可製作」再加上活動已結束、但不需要限時料理台且沒有用到限時材料的料理；過往活動不算當前可獲取。可獲取的料理一定可製作，所以勾選「當前可獲取」時，「當前可製作」會一併勾選。</li><li><strong>等級：</strong>包含所選等級以下的項目；各分類分開記憶，換分類時不會互相影響（例如釣魚選 10 等、觀鳥選 8 等）。未知等級請選「不限」。</li><li><strong>清除其他篩選：</strong>清除目前分類的搜尋及其他篩選，保留天氣與時段。「重設預設條件」恢復初始設定。</li><li><strong>天氣與時段：</strong>魚、蟲、鳥共用這兩項條件。時間不會自動跟著時鐘切換，可按「⟳ 現在」手動更新。</li><li><strong>鳥類五星：</strong>「僅五星」使用五星條件篩選，與一般出沒資訊分開顯示。篩選結果不保證遊戲即時出沒，待確認資訊請以遊戲實際情況為準。</li></ul></div></details>
+    <details class="topic"><summary>排序與料理利潤</summary><div><ul><li>烹飪與料理計算機的料理選單預設依編號由小到大排列；烹飪列表可按「編號」恢復此順序。其他分類依日常、當前活動、過往活動分組。手動切換排序後，以所選欄位為主。</li><li>點選名稱、等級、地點等排序按鈕，再點一次可切換排序方向。</li><li>料理可選 1～5 星查看利潤；展開詳情可查看成本、售價與食材。</li><li>利潤依來源資料計算，不計時間與食材轉售的機會成本；未知數值排在後方。</li><li>2～5 星售價依 1 星售價乘以倍率推算時，以無條件捨去計算，數字可能與遊戲內有些許誤差；花卉依遊戲規則進位至 5 的倍數。</li></ul></div></details>
+    <details class="topic"><summary>料理計算機：選料理、改材料、比成本</summary><div><ol><li>從上方或底部的選單進入「料理計算機」。點搜尋框可瀏覽全部料理，也可輸入名稱搜尋。</li><li>選單最上方的「＋ 自訂料理」可建立空白料理；輸入名稱後也可用該名稱建立。</li><li>調整每份用量與單價，或輸入材料名稱後按「加入」。修改同名材料單價會同步影響所有比較中的料理。</li><li>再選其他料理就會加入比較，最多六道；成本與各星級利潤會列在「成本與利潤比較」。</li></ol><p><strong>計算：</strong>每份成本＝各材料（用量 × 單價）加總；每份利潤＝對應星級售價 − 每份成本。</p><p><strong>價格：</strong>未設定的材料單價目前預設為 0 金幣，請自行確認並調整。「限時材料」表示材料取得受限，不代表料理停止製作。</p><p><strong>自訂料理：</strong>可試算材料成本；目前尚無星級售價，利潤顯示「X」。</p><p><strong>保存：</strong>試算調整僅保留於本次開啟頁面，重新整理後重設；圖鑑 JSON 備份不包含這些調整。</p></div></details>
+    <details class="topic"><summary>成就與寵物</summary><div><ul><li><strong>成就：</strong>從選單進入「成就」，勾選已獲得的事件稱號（例如海釣、引蟲出洞），某個事件的稱號全部勾選後，該大滿貫會自動顯示「已達成」。點各大滿貫的標題列可展開或收合勾選清單。每組都有「全部完成」「全部取消」可一次勾選或取消整組。成就進度單獨計算，不列入首頁的全圖鑑五星進度。</li><li><strong>寵物：</strong>輸入名字並選擇貓或狗後按「新增寵物」。選擇寵物後，每樣食物點圖示從「未吃過／喜歡／不喜歡」三選一；吃過但不喜歡就選「不喜歡」，選回「未吃過」即可清除。上方可搜尋食物，或只看未吃過、喜歡、不喜歡的食物；每樣食物可寫備註。名稱可直接點一下修改，也可刪除寵物；名稱旁有 ↗ 的食物可直接跳到圖鑑查看。篩選「未吃過」時會出現「全部設為不喜歡」，可把目前列出的未吃過食物一次改成不喜歡（可再用搜尋縮小範圍）。</li><li>成就與寵物紀錄都保存在目前瀏覽器，並包含在「匯出備份」的 JSON 中。</li></ul></div></details>
+    <details class="topic"><summary>備份、還原與換裝置</summary><div><ol><li>按「匯出備份」，確認 JSON 檔案已下載並保存。</li><li>換裝置、換瀏覽器或從本機檔案移到網站時，在新位置按「匯入進度」，選取備份檔。</li><li>「合併進度」保留雙方已完成項目與目前篩選；「取代進度」使用備份的勾選與篩選，操作前請先備份。</li></ol><p>收藏進度只保存在目前瀏覽器，不會上傳或跨裝置同步。清除網站資料、更換網址或瀏覽器，可能無法讀取原進度。</p><p>首次累積 10 筆收集，或與上次匯出相比有 10 筆變更時，系統會提醒備份；保存紀錄不代表檔案已下載成功。</p><p><strong>舊版備份：</strong>可匯入相容的舊版 JSON；有兩份進度時可依序合併。舊版花色紀錄會對應至可見花色，無法對應的項目會在匯入前提示，原始備份檔不受影響。</p></div></details>
+    <details class="topic"><summary>回報錯誤</summary><div><p>使用「回報錯誤」產生含版本與目前篩選的文字紀錄，補上項目名稱、問題及可核對的來源，複製後貼到留言告知作者；目前不會自動傳送。</p></div></details>
+  </div>
+</dialog>
+<dialog id="calcHelpDlg" aria-labelledby="calcHelpTitle">
+  <div class="dlg-h"><h3 id="calcHelpTitle">成本計算機使用教學</h3><button type="button" class="ibtn" data-close aria-label="關閉計算機教學">×</button></div>
+  <div class="dlg-b">
+    <ol><li><b>選料理</b>：點開選單瀏覽所有料理，或輸入名稱搜尋；最上方可建立「＋ 自訂料理」。</li><li><b>調整材料</b>：修改每份用量與單價，或新增材料。同名材料的單價會同步套用至所有料理。</li><li><b>比較結果</b>：再選其他料理加入比較，查看每份成本與 1～5 星利潤。</li></ol>
+    <h4>計算與保存須知</h4>
+    <p>每份成本＝各材料（用量 × 單價）加總；利潤＝該星級售價 − 每份成本。</p>
+    <p>未設定的材料單價目前以 0 金幣計算，請先確認價格。自訂料理可試算材料成本，尚無星級售價，利潤會顯示「X」。</p>
+    <p>試算調整僅保留於本次開啟頁面；重新整理後會重設，不包含在圖鑑 JSON 備份中。</p>
+  </div>
+</dialog>
+<dialog id="importDlg" class="nl-import">
+  <h3>匯入進度</h3>
+  <p id="importSummary"></p>
+  <p>合併會保留雙方已完成項目、成就與寵物紀錄；取代會覆蓋目前的勾選、篩選、成就與寵物紀錄。</p>
+  <div class="nl-import-btns">
+    <button type="button" class="btn pri" data-imp="merge">合併進度</button>
+    <button type="button" class="btn" data-imp="replace">取代進度</button>
+    <button type="button" class="btn" data-imp="cancel">取消</button>
+  </div>
+</dialog>
+<dialog id="reportDlg">
+  <div class="dlg-h"><h3>回報錯誤</h3><button type="button" class="ibtn" data-close aria-label="關閉回報錯誤">×</button></div>
+  <div class="dlg-b">
+    <p>補上問題與來源後，<strong>複製貼到留言告知我或是直接寄信</strong>。此功能不會自動傳送，也不會包含你的收藏紀錄。</p>
+    <label for="reportText">問題內容</label>
+    <textarea id="reportText" rows="10"></textarea>
+    <button type="button" class="btn pri" id="copyReport">複製問題紀錄</button>
+    <p>聯絡我 <a href="mailto:heartopia-compendium@zyling.dev">heartopia-compendium@zyling.dev</a></p>
+  </div>
+</dialog>
+<div id="toast" role="status"></div>
+<script src="js/journal-core.js?v=2026-12-26.6"></script>
+<script src="js/data-loader.js?v=2026-12-26.1"></script>
+<script src="js/ui/store.js?v=2026-12-26.13"></script>
+<script src="js/ui/journal/shell.js?v=2026-12-26.6"></script>
+<script src="js/ui/detail.js?v=2026-12-26.1"></script>
+<script src="js/ui/journal/journal.js?v=2026-12-26.9"></script>
+<script src="js/ui/journal/list.js?v=2026-12-26.12"></script>
+<script src="js/ui/site.js?v=2026-12-26.8"></script>
+<script src="js/ui/journal/daily.js?v=2026-12-26.8"></script>
+<script src="js/ui/calc.js?v=2026-12-26.1"></script>
+<script src="js/ui/achievements.js?v=2026-12-25.4"></script>
+<script src="js/ui/journal/pets.js?v=2026-12-25.5"></script>
+<script src="js/ui/redeem.js?v=2026-12-26.11"></script>
+<script src="js/ui/expiring.js?v=2026-12-26.4"></script>
+</body>
+</html>

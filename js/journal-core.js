@@ -2,7 +2,7 @@
  * journal-core.js ── 圖鑑的核心邏輯（篩選、排序、活動檔期、存檔檢查）
  *
  * 這個檔案「只處理資料」，完全不碰畫面（沒有 document / 按鈕 / HTML），
- * 所以可以單獨測試。畫面相關的程式在 app.js。
+ * 所以可以單獨測試。畫面相關的程式在 app.js（原版）與 js/ui/（圓框、手帳）。
  * 對外提供：JournalCore（網頁用）；若在 Node.js 執行，則用 module.exports 匯出。
  * ===================================================================== */
 const JournalCore = (() => {
@@ -27,6 +27,8 @@ const JournalCore = (() => {
     cookableOnly: true,
     // 烹飪專用：僅顯示可製作（可獲取的料理一定可製作）
     craftableOnly: true,
+    // 只影響排序：進行中活動的項目排最前面，可搭配任何排序
+    eventFirst: false,
   });
   // 活動徽章：依目前時間顯示「當前／過往」＋活動類型＋活動名稱，例如「過往潮流季·冰雪季」
   const kindLabel = item =>
@@ -62,7 +64,6 @@ const JournalCore = (() => {
     if (eventName && !DAILY_EVENTS.includes(eventName)) return [SPECIAL_EVENT];
     // 常駐事件帶階段（例如「百鳥歸巢（事件）－第二階段」）時，仍歸在原本的事件選項
     if (eventName && String(value).trim() !== eventName) return locationRegions(eventName, category);
-    if (category === 'fish' && value === '雀鱔魚（事件）') return ['雀鱔魚（事件）'];
     if (category === 'fish' && value === '海釣（事件）') return ['海釣（事件）'];
     if (category === 'birds' && /^(戴勝鳥事件|戴勝鳥（事件）)/.test(value))
       return value.split('/').map(x => (x.startsWith('戴勝鳥') ? '戴勝鳥（事件）' : x));
@@ -147,7 +148,13 @@ const JournalCore = (() => {
   function excludesProfit(item) {
     return item?.category === 'dishes' && item.name?.startsWith('詭異的');
   }
+  const isCurrentEvent = item => item.kind === '當前活動';
   function compareItems(a, b, f) {
+    // 「詭異的」料理不管怎麼排、正序或倒序，一律在最底部
+    const last = Number(excludesProfit(a) || false) - Number(excludesProfit(b) || false);
+    if (last) return last;
+    const first = f.eventFirst ? Number(isCurrentEvent(b)) - Number(isCurrentEvent(a)) : 0;
+    if (first) return first;
     if (f.sort === 'price-asc' || f.sort === 'price-desc') {
       const star = Number(f.profitStar || 1),
         av = a.economics?.stars?.find(s => s.star === star)?.price,
@@ -263,6 +270,19 @@ const JournalCore = (() => {
   function limitedIngredients(item, limitedMaterials = new Set()) {
     if (item.category !== 'dishes' || needsActivityStation(item) === true) return [];
     return Object.keys(item.ingredients || {}).filter(name => limitedMaterials.has(name));
+  }
+  // 活動項目的取得分類（定義見 README「活動項目的取得分類」），三個外觀的標籤都用這裡的結果
+  const ACQUISITION = {
+    活動限定: '成品只在活動期間取得',
+    限時材料: '特殊材料只在活動期間取得，活動後可用庫存製作',
+    限時解鎖: '活動期間解鎖配方，結束後可能可製作',
+  };
+  function acquisition(item, limitedMaterials = new Set()) {
+    const event = (item.kind || '日常') !== '日常';
+    if (item.category !== 'dishes') return event ? '活動限定' : '';
+    if (needsActivityStation(item) === true) return '活動限定';
+    if (limitedIngredients(item, limitedMaterials).length) return '限時材料';
+    return event ? '限時解鎖' : '';
   }
   // 「當前可獲取」：過往活動一律不可獲取；料理另需可製作，且是日常或進行中活動的料理
   function isObtainable(item, limitedMaterials = new Set()) {
@@ -428,6 +448,67 @@ const JournalCore = (() => {
    * ---------------------------------------------------------------- */
   // 舊版的園藝分類代碼是 flowers（2026-11 改為 plants），讀舊存檔／備份時自動對應
   const LEGACY_CATEGORY = { flowers: 'plants' };
+  const isPlain = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  // 收藏紀錄的欄位可以沒有（舊版存檔），有的話格式就要正確
+  const isMap = (v, type) => v === undefined || (isPlain(v) && Object.values(v).every(x => typeof x === type));
+  const isPet = p =>
+    isPlain(p) && isRecordId(p.id) && typeof p.name === 'string' && !!p.name.trim() &&
+    isMap(p.eaten, 'boolean') && isMap(p.liked, 'boolean') && isMap(p.notes, 'string');
+  const recordsOk = v =>
+    isMap(v.done, 'boolean') && isMap(v.flowerColorArchive, 'boolean') && isMap(v.achievements, 'boolean') &&
+    (v.pets === undefined || (Array.isArray(v.pets) && v.pets.every(isPet)));
+  // 讀取本機存檔。damaged 有內容（給玩家看的說明）時，呼叫端要停止寫入，避免蓋掉玩家紀錄；
+  // 只有部分欄位壞掉時，state 仍帶著讀得懂的紀錄
+  function loadSaved(text, items, retiredIds = []) {
+    let value = {},
+      damaged = '';
+    if (text) {
+      try {
+        value = JSON.parse(text);
+      } catch {
+        value = null;
+      }
+      // 每一版寫入的存檔都有 done；有內容但沒有 done，就不是這個網站的存檔（例如誤放了備份檔）
+      if (!isPlain(value) || (value.done === undefined && Object.keys(value).length)) damaged = '無法讀取本機進度，這次的勾選不會儲存。請匯入備份。';
+      else if (!recordsOk(value)) damaged = '部分進度無法讀取，這次的勾選不會儲存。請匯入備份；沒有備份時，先匯出再匯入。';
+    }
+    return { state: sanitizeState(value, items, retiredIds), damaged };
+  }
+  // 寫入前先併入其他分頁剛存的紀錄。base 是這個分頁上次讀寫時的 [done, achievements, pets]（JSON 文字），
+  // 這個分頁改過的以這裡為準，其餘跟著最新存檔；直接修改 state。存檔壞掉時回傳說明文字，不可寫入
+  function mergeSaved(text, base, state, items, retiredIds = []) {
+    if (!text) return '';
+    const latest = loadSaved(text, items, retiredIds);
+    if (latest.damaged) return latest.damaged;
+    const [done, achievements, pets] = JSON.parse(base);
+    mergeMap(done, state.done, latest.state.done);
+    mergeMap(achievements, state.achievements, latest.state.achievements);
+    state.pets = syncPets(pets, state.pets, latest.state.pets);
+    return '';
+  }
+  function mergeMap(base, mine, latest) {
+    for (const id of new Set([...Object.keys(mine), ...Object.keys(latest)])) {
+      if (mine[id] !== base[id]) continue;
+      if (latest[id] === undefined) delete mine[id];
+      else mine[id] = latest[id];
+    }
+  }
+  function syncPets(base, mine, latest) {
+    const find = (list, id) => list.find(p => p.id === id);
+    const kept = mine.filter(p => {
+      const old = find(base, p.id),
+        now = find(latest, p.id);
+      // 其他分頁刪掉、這裡也沒改過的才跟著刪
+      if (!now) return !old || JSON.stringify(old) !== JSON.stringify(p);
+      if (!old) return true;
+      for (const key of ['name', 'type']) if (p[key] === old[key]) p[key] = now[key];
+      for (const key of ['eaten', 'liked', 'notes']) mergeMap(old[key], p[key], now[key]);
+      Object.assign(p.eaten, p.liked);
+      return true;
+    });
+    const added = latest.filter(p => !find(mine, p.id) && !find(base, p.id));
+    return [...kept, ...added].slice(0, MAX_PETS);
+  }
   function sanitizeState(input, items, retiredIds = []) {
     const value = input && typeof input === 'object' ? input : {};
     const active = LEGACY_CATEGORY[value.active] || value.active;
@@ -452,6 +533,7 @@ const JournalCore = (() => {
       f.fiveStarOnly = c === 'birds' && v.fiveStarOnly === true;
       if (typeof v.cookableOnly === 'boolean') f.cookableOnly = v.cookableOnly;
       if (typeof v.craftableOnly === 'boolean') f.craftableOnly = v.craftableOnly;
+      f.eventFirst = v.eventFirst === true;
       const places = locationChoices(items.filter(i => i.category === c));
       if (c === 'bugs' && v.location === 'exact:引蟲出洞（事件）') v.location = 'group:事件';
       if (typeof v.location === 'string' && /^(exact|group):/.test(v.location)) {
@@ -466,7 +548,6 @@ const JournalCore = (() => {
       }
       const options = {
         level: ['all', ...Array.from({ length: 14 }, (_, i) => String(i + 1))],
-        kind: ['all', '日常', '當前活動', '過往活動'],
         weather: ['晴', '雨', '彩虹', 'rainbow-only'],
         time: ['all', '0-6時', '6-12時', '12-18時', '18-24時'],
         status: ['all', 'todo', 'done'],
@@ -485,7 +566,7 @@ const JournalCore = (() => {
         location: ['all', ...places.groups.map(x => 'group:' + x), ...places.exact.map(x => 'exact:' + x)],
       };
       for (const [key, allowed] of Object.entries(options))
-        if (key !== 'kind' && allowed.includes(v[key])) f[key] = v[key];
+        if (allowed.includes(v[key])) f[key] = v[key];
       const validKinds = ['日常', '當前活動', '過往活動'];
       f.kind = [
         ...new Set(
@@ -572,6 +653,8 @@ const JournalCore = (() => {
       throw new Error('這不是支援的圖鑑備份，請選擇由「匯出備份」產生的 JSON。');
     if (Object.values(value.state.done).some(v => typeof v !== 'boolean'))
       throw new Error('備份中的勾選資料格式不正確。');
+    // 成就、寵物壞掉的備份也不收，否則選「取代」會把現有紀錄清空
+    if (!recordsOk(value.state)) throw new Error('備份中的成就或寵物資料格式不正確。');
     const state = sanitizeState(value.state, items, retiredIds);
     const accepted = new Set([
       ...items.filter(i => i.trackable).flatMap(i => [i.id, ...(i.legacyIds || [])]),
@@ -586,14 +669,13 @@ const JournalCore = (() => {
     categories,
     excludesProfit,
     compareItems,
-    currentTimeSlot,
+    isCurrentEvent,
     defaults,
     kindLabel,
     kindClass,
-    isAvailable,
-    isObtainable,
-    limitedIngredients,
     needsActivityStation,
+    ACQUISITION,
+    acquisition,
     applyEventSchedule,
     locationRegions,
     locationChoices,
@@ -602,6 +684,8 @@ const JournalCore = (() => {
     visibleFlowers,
     syncHabitatFilters,
     sanitizeState,
+    loadSaved,
+    mergeSaved,
     readBackup,
     mergePets,
     MAX_PETS,

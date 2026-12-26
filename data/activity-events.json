@@ -1,0 +1,63 @@
+[
+  {
+    "id": "colorful-fishing",
+    "name": "繽紛魚事件",
+    "eventName": "妙想經營季",
+    "startsAt": "2026-12-26T06:00:00+08:00",
+    "location": "溫泉山湖",
+    "host": "萬尼亞",
+    "timeZone": "Asia/Taipei",
+    "playerSchedule": {
+      "frequency": "daily",
+      "unavailableFrom": "17:30",
+      "unavailableUntil": "18:30"
+    },
+    "sessions": {
+      "regular": {
+        "label": "普通場",
+        "name": "繽紛魚事件",
+        "hostSchedule": {
+          "days": ["週一", "週二", "週三", "週四", "週五"],
+          "time": "18:00"
+        },
+        "fishIds": [
+          "a669f41d2d1c3c6319c1",
+          "38379132bf81c97a2ead",
+          "14c114a39a276a23b1c5",
+          "7b2cea2c3b6019996024"
+        ]
+      },
+      "special": {
+        "label": "特殊場",
+        "name": "特殊繽紛魚事件",
+        "hostSchedule": {
+          "days": ["週六", "週日"],
+          "time": "18:00"
+        },
+        "playerStartCost": {
+          "item": "奇妙橡葉",
+          "quantity": 20
+        },
+        "exclusiveFishIds": ["cf174070de0e17c19b3e"]
+      }
+    },
+    "eventItems": [
+      {
+        "name": "奇妙橡葉",
+        "sources": ["收集妙想經營季限定鳥、蟲、魚時有機會取得", "參與普通繽紛魚事件時有機會取得", "在潮流商店兌換"]
+      },
+      {
+        "name": "妙想經營特殊兌換幣",
+        "sources": ["完成特殊繽紛魚事件目標"],
+        "use": "在皚皚的潮流商店兌換指定商品"
+      }
+    ],
+    "sources": [
+      { "author": "露娜", "title": "妙想經營季第 2 週攻略：蟲魚事件企鵝鳳眼蓮" },
+      {
+        "title": "《心動小鎮》全新潮流季「妙想經營季」官方公告",
+        "url": "https://steamcommunity.com/app/4025700/announcements/?l=tchinese"
+      }
+    ]
+  }
+]

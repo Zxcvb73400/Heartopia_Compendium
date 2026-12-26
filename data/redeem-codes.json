@@ -1,0 +1,118 @@
+{
+  "checkedAt": "2026-12-24T20:34:00+08:00",
+  "codes": [
+    {
+      "addedAt": "2026-12-22",
+      "code": "FULLHOUSE",
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×10"
+      ],
+      "expires": "2027-01-31"
+    },
+    {
+      "addedAt": "2026-12-21",
+      "code": "q2r6k9n4a8m5",
+      "expiresAt": "2027-02-05T23:59:00+08:00",
+      "reward": [
+        "滿願星×3",
+        "維修盒×3",
+        "生長素×10"
+      ],
+      "expires": "2027-02-05"
+    },
+    {
+      "addedAt": "2026-12-19",
+      "code": "HAPPYHOUR",
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×50",
+        "金幣×50000",
+        "人魚香水×3",
+        "人魚誘魚劑×3",
+        "維修盒×5",
+        "優質肥料×10"
+      ],
+      "expires": "2027-01-31"
+    },
+    {
+      "addedAt": "2026-12-14",
+      "code": "n8a5q3m1r7k2",
+      "expiresAt": "2027-02-05T23:59:00+08:00",
+      "reward": [
+        "滿願星×3",
+        "維修盒×5",
+        "生長素×10"
+      ],
+      "expires": "2027-02-05"
+    },
+    {
+      "addedAt": "2026-12-07",
+      "code": "k4m7a2r9q6n3",
+      "expiresAt": "2027-02-05T23:59:00+08:00",
+      "reward": [
+        "滿願星×3",
+        "維修盒×3",
+        "生長素×10"
+      ],
+      "expires": "2027-02-05"
+    },
+    {
+      "addedAt": "2026-12-05",
+      "code": "WHIMSY12",
+      "expiresAt": "2027-01-04T05:59:00+08:00",
+      "reward": [
+        "月光水晶×300"
+      ],
+      "expires": "2027-01-03"
+    },
+    {
+      "addedAt": "2026-12-05",
+      "code": "MANAGE1205",
+      "expiresAt": "2027-01-04T05:59:00+08:00",
+      "reward": [
+        "月光水晶×100"
+      ],
+      "expires": "2027-01-03"
+    },
+    {
+      "addedAt": "2026-12-05",
+      "code": "HATOWINTER",
+      "expiresAt": "2027-01-04T05:59:00+08:00",
+      "reward": [
+        "月光水晶×100"
+      ],
+      "expires": "2027-01-03"
+    },
+    {
+      "addedAt": "2026-12-02",
+      "code": "BESTWISH26",
+      "expiresAt": "2027-01-04T05:59:00+08:00",
+      "reward": [
+        "月光水晶×100"
+      ],
+      "expires": "2027-01-03"
+    },
+    {
+      "addedAt": null,
+      "code": "letsgoall100",
+      "expiresAt": "2026-12-31T23:59:00+08:00",
+      "reward": [
+        "滿願星×10",
+        "彩虹花束×1",
+        "驚喜扭蛋×2"
+      ],
+      "expires": "2026-12-31"
+    }
+  ],
+  "note": "不含中國大陸服每日碼與中文禮包碼（如「來小鎮妙想經營」），避免混服誤導。expiresAt 為台灣時間；來源只給日期者，以該來源換算時刻為準，實際以遊戲內為準。舊版 expires 僅代表 UTC 日期，精確到期時間以 expiresAt 為準。",
+  "region": "TW/global (Heartopia)",
+  "sources": [
+    "https://forum.gamer.com.tw/Co.php?bsn=75403&sn=198",
+    "https://www.polygon.com/heartopia-codes-redeem-how-to/?post=e65b-4203-b074c8b035a1",
+    "https://www.memuplay.com/blog/heartopia-codes.html",
+    "https://steamcommunity.com/sharedfiles/filedetails/?id=3648116200",
+    "https://www.polygon.com/heartopia-codes-redeem-how-to/",
+    "https://gamingonphone.com/guides/heartopia-redeem-codes-and-how-to-use-them/"
+  ]
+}

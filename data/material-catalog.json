@@ -197,7 +197,9 @@
       "name": "奶酪",
       "cost": 100,
       "limited": false,
-      "aliases": []
+      "aliases": [
+        "起司"
+      ]
     },
     {
       "name": "奶油",
@@ -893,15 +895,17 @@
     },
     {
       "name": "青花菜",
-      "cost": 10,
+      "cost": 30,
       "limited": true,
-      "aliases": []
+      "aliases": ["西蘭花"]
     },
     {
       "name": "精選橄欖油",
       "cost": 100,
       "limited": true,
-      "aliases": []
+      "aliases": [
+        "橄欖油"
+      ]
     },
     {
       "name": "卡布里沙拉",
@@ -930,7 +934,12 @@
       "limited": true,
       "aliases": [],
       "subDish": true,
-      "options": ["水果紅茶熱飲", "橘子紅茶熱飲", "莓果紅茶熱飲", "蘋果紅茶熱飲"]
+      "options": [
+        "水果紅茶熱飲",
+        "橘子紅茶熱飲",
+        "莓果紅茶熱飲",
+        "蘋果紅茶熱飲"
+      ]
     },
     {
       "name": "草莓果醬",
@@ -958,14 +967,102 @@
       "cost": 250,
       "limited": true,
       "aliases": [],
-      "options": ["巧克力醬", "抹茶粉", "草莓果醬", "鳳梨醬", "葡萄醬"]
+      "options": [
+        "巧克力醬",
+        "抹茶粉",
+        "草莓果醬",
+        "鳳梨醬",
+        "葡萄醬"
+      ]
     },
     {
       "name": "任意可麗餅食材",
       "cost": 0,
       "limited": true,
       "aliases": [],
-      "options": ["抹茶粉", "可可豆", "橘子", "草莓"]
+      "options": [
+        "抹茶粉",
+        "可可豆",
+        "橘子",
+        "草莓"
+      ]
+    },
+    {
+      "name": "精選好雞",
+      "cost": 100,
+      "limited": true,
+      "aliases": []
+    },
+    {
+      "name": "檸檬",
+      "cost": 459,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "櫻桃",
+      "cost": 533,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "黃瓜",
+      "cost": 226,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "洋蔥",
+      "cost": 499,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "任意吐司食材",
+      "cost": null,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "任意海鮮",
+      "cost": null,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "任意馬卡龍食材",
+      "cost": null,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "螯蝦",
+      "cost": null,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "酪梨",
+      "cost": 549,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "任意帝王蟹",
+      "cost": null,
+      "limited": false,
+      "aliases": []
+    },
+    {
+      "name": "任意螯蝦",
+      "cost": null,
+      "limited": false,
+      "aliases": [],
+      "options": [
+        "北歐螯蝦",
+        "藍色北歐螯蝦",
+        "歐洲螯龍蝦"
+      ]
     }
   ],
   "limitedMaterials": [
@@ -1021,6 +1118,7 @@
     "南瓜蒙布朗",
     "任意紅茶熱飲",
     "任意吉拿棒食材",
-    "任意可麗餅食材"
+    "任意可麗餅食材",
+    "精選好雞"
   ]
 }

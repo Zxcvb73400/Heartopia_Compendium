@@ -1,0 +1,6 @@
+{
+  "企鵝": {
+    "preferredWeather": ["雨", "雪", "彩虹"],
+    "preferredFoods": ["沙丁魚", "海蝦", "玫鯵"]
+  }
+}

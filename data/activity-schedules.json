@@ -17,7 +17,7 @@
   },
   "妙想經營季": {
     "activityType": "潮流季",
-    "startsAt": "2026-12-19T05:59:00+08:00",
+    "startsAt": "2026-12-19T06:00:00+08:00",
     "endsAt": "2027-01-30T05:59:00+08:00",
     "outsideAvailable": false,
     "tokenName": "潮流幣",
@@ -97,6 +97,14 @@
     "startsAt": "2026-10-30T05:59:00+08:00",
     "endsAt": "2026-11-16T05:59:00+08:00",
     "dateNote": "兌換商店開放至 2026-11-23 05:59",
+    "outsideAvailable": true,
+    "requiresActivityStation": false,
+    "tokenName": "無"
+  },
+  "冬願嘉年華": {
+    "activityType": "活動",
+    "startsAt": "2026-12-24T06:00:00+08:00",
+    "endsAt": "2027-01-18T05:59:00+08:00",
     "outsideAvailable": true,
     "requiresActivityStation": false,
     "tokenName": "無"

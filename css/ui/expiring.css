@@ -1,0 +1,18 @@
+/* =====================================================================
+ * expiring.css ── 即將到期頁（三個外觀共用，顏色用各外觀的變數）
+ * ===================================================================== */
+.xseg{flex:none;margin-left:auto}
+.xsec{margin:0 0 34px}
+.xsec>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;padding:0 2px 8px;border-bottom:2px solid var(--line)}
+.xsec>header h3{margin:0;font-size:19px;line-height:1.4}
+.xsec>header small{margin-left:auto;font-size:13px;color:var(--muted)}
+.xsec>.codes{margin-top:12px}
+.xleft{font-size:15px;color:var(--muted)}
+.xleft.near{color:var(--pop)}
+.xsec.hit>header{border-color:var(--accent)}
+.xsec .code .ex{display:none}
+.xnone{margin:14px 2px;color:var(--muted);font-size:14px}
+@media(max-width:700px){
+  .xsec>header h3{font-size:17px}
+  .xsec>header small{width:100%;margin:0}
+}

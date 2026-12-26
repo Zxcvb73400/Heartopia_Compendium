@@ -1,0 +1,194 @@
+/* =====================================================================
+ * classic.css ── 原版專用：日報、活動頁、兌換碼頁
+ * 前半把共用元件（daily.css、redeem.css）的變數接到原版配色，換配色與夜間都會跟著變。
+ * ===================================================================== */
+:root{
+  --surface:var(--paper);
+  --soft2:var(--track);
+  --accent:var(--green);
+  --accent-ink:var(--on-accent);
+  --accent-soft:var(--pale);
+  --pop:var(--green);
+  --r:10px;--r-lg:12px;
+  --shadow:0 0 0 1px var(--line);
+  --cur-shadow:0 0 0 2px var(--green);
+  --tag-shadow:none;
+  --on-night:#fff;
+  --stub-bg:var(--pale);
+  --stub-chip:var(--paper);
+  --todo:var(--danger-ink);
+  --ok:var(--green);
+}
+
+/* ---------- 首頁：日報（撕頁日曆） ----------
+ * 計算和圓框同一支程式（daily.js），排版在 classic.js 的 report()。
+ * 只用字級、粗細和線分區：不加色塊標籤、圖示方塊；字色只標雨、雪、彩虹，其他天氣與週日都用一般字色。 */
+:root{--wx-rain:#2c4f86;--wx-snow:#1d5a78;--wx-rb:#76407a}
+:root[data-mode=dark]{--wx-rain:#c0d4f7;--wx-snow:#b5e2f5;--wx-rb:#ebc9ee}
+#home-view .dailyx{margin:26px 0 0;container-type:inline-size}
+.cal{position:relative;margin-bottom:7px;border:1px solid var(--line-strong);border-radius:3px;background:var(--paper);box-shadow:0 3px 0 -1px var(--paper),0 3px 0 0 var(--line-strong),0 6px 0 -1px var(--paper),0 6px 0 0 var(--line-strong);color:var(--text);font-size:14px;line-height:1.5}
+.cal button{padding:0;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cal b{color:var(--ink);font-weight:700}
+.cal b i{margin-left:4px;font-style:normal;font-size:.75em;font-weight:400;color:var(--muted)}
+.cal small{font-size:13px;color:var(--muted)}
+.cal p{margin:0}
+.cal-ring{position:absolute;top:-7px;left:26px;z-index:1;width:7px;height:17px;border:2px solid var(--deep);border-radius:5px;background:var(--accent-line)}
+.cal-ring+.cal-ring{left:auto;right:26px}
+:root[data-mode=dark] .cal-ring{border-color:var(--bg)}
+.cal-bar{height:16px;border-radius:2px 2px 0 0;background:var(--green)}
+/* 收合按鈕：從裝訂條垂下來的書籤，尾端剪 V 字 */
+.cal .tcol{position:absolute;top:0;right:56px;z-index:2;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;width:36px;min-width:0;height:56px;padding:12px 0 6px;background:var(--green);box-shadow:none;color:var(--on-accent);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
+.cal .tcol i{width:9px;height:9px;border:solid currentColor;border-width:2px 0 0 2px;transform:translateY(2px) rotate(45deg);transition:transform .24s}
+.cal-shut .tcol i{transform:translateY(-2px) rotate(225deg)}
+.cal .tcol:hover i{border-width:3px 0 0 3px}
+.cal .tcol:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+.cal-holes{height:9px;margin:3px 6px 0;background:radial-gradient(circle,var(--muted) 1.6px,transparent 2.1px) center/11px 9px repeat-x}
+.cal .wx-rain{color:var(--wx-rain)}.cal .wx-snow{color:var(--wx-snow)}.cal .wx-rb{color:var(--wx-rb)}
+.cal :is(.wx-rain,.wx-snow,.wx-rb){font-weight:700}
+.cal-page{display:grid;grid-template-columns:auto minmax(0,1fr) 270px;gap:0 44px;align-items:end;padding:12px 30px 20px}
+.cal-month{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;margin-bottom:10px;padding-right:80px}
+.cal-month b{font-size:18px}
+.cal-date{display:flex;align-items:flex-end;gap:12px;min-width:172px}
+.cal .cal-day{font-size:132px;line-height:.88;letter-spacing:-.055em;color:var(--green)}
+.cal-date em{padding-bottom:3px;font-style:normal;font-size:17px;font-weight:700;color:var(--ink);writing-mode:vertical-rl;letter-spacing:.12em}
+.cal-today>small{display:block;margin-bottom:6px;font-size:14px}
+.cal-slots{display:flex;gap:0 30px}
+.cal .cal-slots button{min-height:44px;padding-bottom:5px;border-bottom:3px solid transparent}
+.cal-slots small{display:block}
+.cal-slots span{font-size:22px;line-height:1.35;white-space:nowrap}
+.cal .cal-slots button:not(.wx-rain,.wx-snow,.wx-rb){color:var(--ink)}
+.cal .cal-slots .cur{border-color:var(--green)}
+.cal-slots .cur small{color:var(--ink);font-weight:600}
+.cal-slots.one span{font-size:32px;font-weight:700}
+.cal .cal-slots button:hover span,.cal-week button:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.cal-spots>div{display:flex;align-items:baseline;gap:8px;padding:3px 0;white-space:nowrap}
+.cal-spots u{flex:1;min-width:12px;border-bottom:1px dotted var(--muted);text-decoration:none}
+.cal-spots b{font-size:26px;line-height:1.3}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;margin:0 30px;padding-bottom:12px;border-top:2px solid var(--ink)}
+.cal .cal-week button{padding:9px 0 10px;font-size:13px;line-height:1.55}
+.cal-week b{margin-right:5px;font-size:23px;line-height:1.2}
+.cal .cal-week button:not(.has) b{font-weight:400}
+.cal-week span{display:block;white-space:nowrap}
+.cal-week span i{font-style:normal}
+.cal-later{display:flex;flex-wrap:wrap;gap:2px 22px;padding:0 30px 12px;font-size:13px;color:var(--sub)}
+/* 收合：紙往上捲，換成一行 */
+.cal-paper{position:relative;overflow:hidden}
+.cal-shut .cal-full,.cal:not(.cal-shut) .cal-slip{position:absolute;inset:0 0 auto;visibility:hidden}
+@media (prefers-reduced-motion:reduce){.cal .tcol i{transition:none}}
+.cal-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 34px;padding:7px 122px 12px 30px}
+.cal-line>div{display:flex;align-items:center;gap:0 24px}
+.cal-line .cal-when{gap:9px;font-size:13px;line-height:1.4;color:var(--sub)}
+.cal-when b{font-size:44px;line-height:1;letter-spacing:-.04em;color:var(--green)}
+.cal-line :is(.cal-sky,.cal-spot) span{font-size:18px;line-height:1.35;white-space:nowrap}
+.cal-line small{display:block;font-size:12px;font-weight:400}
+.cal-sky span:not(.wx-rain,.wx-snow,.wx-rb){color:var(--ink)}
+.cal-line .cal-spot{margin-left:auto}
+@container (max-width:640px){
+  .cal .tcol{right:36px}
+  .cal-month{align-items:center;gap:10px;min-height:34px;margin:0;padding-right:62px}
+  .cal-month b{font-size:16px}
+  .cal-page{grid-template-columns:auto minmax(0,1fr);gap:14px 18px;padding:6px 14px 14px}
+  .cal-date{min-width:0;gap:8px}
+  .cal .cal-day{font-size:92px}
+  .cal-date em{font-size:15px}
+  .cal-today{grid-column:1/-1;grid-row:3}
+  .cal-today>small{margin-bottom:0}
+  .cal-slots{justify-content:space-between;gap:0 12px}
+  .cal-slots span{font-size:19px}
+  .cal-spots b{font-size:22px}
+  .cal-week{margin:0 14px}
+  .cal-week b{display:block;margin:0;font-size:20px}
+  .cal .cal-week button{line-height:1.4}
+  .cal-week span{margin-top:2px;white-space:normal}
+  .cal-week span i{display:block}
+  .cal-later{padding:0 14px 10px}
+  .cal-line{gap:7px 20px;padding:5px 14px 10px}
+  .cal-line>div{gap:0 16px}
+  .cal-line .cal-sky{flex:1;padding-right:58px}
+  .cal-line .cal-spot{flex-wrap:wrap;gap:0 20px;width:100%;margin:0;padding-top:6px;border-top:1px solid var(--line-strong)}
+  .cal-line .cal-spot span{font-size:16px}
+  .cal-line .cal-spot small{display:inline;margin-right:6px;font-size:13px}
+}
+@container (max-width:335px){
+  .cal-page{gap:12px 12px}
+  .cal .cal-day{font-size:70px}
+  .cal-spots>div{gap:6px;font-size:13px}
+  .cal-spots b{font-size:18px}
+  .cal-line{column-gap:12px}
+  .cal-line .cal-sky{gap:0 10px;padding-right:50px}
+  .cal-line .cal-sky span{font-size:16px}
+  .cal-when b{font-size:38px}
+}
+
+/* ---------- 首頁：進行中活動（一個活動一張卡，和進度卡片同樣式） ---------- */
+#home-view .actbar button{cursor:pointer}
+#home-view .actbar{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px 12px;margin:20px 0 22px;padding:0;border-radius:0;background:none;box-shadow:none}
+#home-view .actbar[hidden]{display:none}
+#home-view .actbar .lh{flex:1 0 100%;margin:0;padding:0;border-radius:0;background:none;color:var(--ink);font-size:20px;letter-spacing:1px;font-weight:700}
+#home-view .actbar .it{flex:1 1 230px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:baseline;width:auto;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--text)}
+#home-view .actbar .it:hover{border-color:var(--accent-line);background:var(--soft)}
+#home-view .actbar .it b{font-size:15px;font-weight:600;color:var(--deep)}
+#home-view .actbar em{opacity:1;font-weight:400;color:var(--muted)}
+#home-view .actbar .todo{font-size:13px;font-weight:600}
+#home-view .actbar .todo::before{content:none}
+#home-view .actbar .evgo{grid-column:2;margin:0;text-align:right}
+#codeNote{display:contents}
+/* 九張卡排兩欄時，最後一張撐滿整排 */
+@media(max-width:800px){#codeNote>*{grid-column:1/-1}}
+#home-view .home-card small{word-break:keep-all}
+#codeNote small{display:inline-block;white-space:nowrap}
+/* 寬螢幕：第一排五個分類，第二排四個入口 */
+@media(min-width:1180px){
+  .home-grid{grid-template-columns:repeat(20,minmax(0,1fr))}
+  .home-grid>*{grid-column:span 5}
+  .home-grid>:nth-child(-n+5){grid-column:span 4}
+  #codeNote>*{grid-column:span 5}
+}
+
+/* ---------- 活動頁 ---------- */
+.event-back{margin-bottom:10px;min-height:34px;font-size:14px;color:var(--green);font-weight:600}
+.event-section{margin-top:18px}
+.event-section>h3{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:16px;color:var(--deep)}
+.event-section>h3 small{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+.event-section>.collection{margin:0}
+button.badge{border:0;font:inherit;font-size:inherit;line-height:inherit;cursor:pointer;text-align:left}
+/* 標籤太長時整個換到下一行，不要把字擠成直排 */
+.collection .item-meta{flex-wrap:wrap}
+button.badge{position:relative}
+button.badge::after{content:"";position:absolute;inset:-7px -3px}
+button.badge:hover{text-decoration:underline;text-underline-offset:3px}
+.detail-actions{margin:0 0 12px}
+
+/* ---------- 即將到期頁 ---------- */
+#expiring-view .xsec>header{border-color:var(--line-strong)}
+#expiring-view .xsec>header h3{color:var(--deep)}
+#expiring-view .xsec.hit>header{border-color:var(--green)}
+#expiring-view .xleft.near{color:var(--danger-ink)}
+#expiring-view .event-section{margin-top:12px}
+
+/* ---------- 兌換碼頁 ---------- */
+:is(#v-redeem,#v-expiring) .code-hint{margin:0 2px 14px;color:var(--muted);font-size:13px}
+:is(#v-redeem,#v-expiring) .card{border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+:is(#v-redeem,#v-expiring) .code code{font-family:inherit;font-size:17px;font-weight:700;line-height:1.3;color:var(--deep)}
+:is(#v-redeem,#v-expiring) .btn{min-height:36px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer}
+:is(#v-redeem,#v-expiring) .btn.pri{border-color:var(--green);background:var(--green);color:var(--on-accent)}
+:is(#v-redeem,#v-expiring) .seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+:is(#v-redeem,#v-expiring) .seg button{min-height:34px;padding:4px 14px;border:0;border-radius:6px;background:none;color:var(--muted);font-weight:600;cursor:pointer}
+:is(#v-redeem,#v-expiring) .seg button.on{background:var(--green);color:var(--on-accent)}
+:is(#v-redeem,#v-expiring) .tick{cursor:pointer}
+:is(#v-redeem,#v-expiring) .tick.off{cursor:default}
+:is(#v-redeem,#v-expiring) .stub{padding:36px;text-align:center;color:var(--muted)}
+
+/* ---------- 計算機、寵物 ---------- */
+.calc-comparison-table td.calc-best{background:var(--gold-soft);color:var(--gold-ink);font-weight:700}
+.calc-best-note{margin:10px 0 0;font-weight:600;color:var(--gold-ink)}
+.calc-rename{width:100%;max-width:260px;padding:4px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit}
+.pet-food-group{display:flex;align-items:baseline;gap:8px;margin:0;padding:14px 18px 6px;font-size:14px;color:var(--deep)}
+.pet-food-group small{font-weight:400;color:var(--muted)}
+
+@media(max-width:800px){
+  /* 活動頁不能排序，手機版不需要排序列 */
+  :is(#event-sections,#expiringList) .list>thead{display:none}
+  .calc-rename{font-size:16px}
+  .pet-food-group{padding:12px 14px 4px}
+}

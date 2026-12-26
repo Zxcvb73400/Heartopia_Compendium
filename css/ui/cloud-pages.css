@@ -1,0 +1,83 @@
+/* =====================================================================
+ * cloud-pages.css ── 圓框專用：首頁入口、使用介紹、說明視窗
+ * 只有首頁 index.html（圓框）載入；手帳的同名元件樣式在 journal.css。顏色一律用 cloud.css 的變數。
+ * ===================================================================== */
+
+/* ---------- 首頁：入口卡片 ---------- */
+.entries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+#codeNote{display:contents}
+.entries .mini{padding:12px 16px}
+.entries .mini b{font-size:13px}
+.entries .mini span{display:block}
+.entries .mini>small{display:block;font-size:12px;color:var(--muted)}
+.entries .mini>.go{color:var(--pop);font-weight:700}
+
+/* ---------- 首頁：進行中活動，一個活動一格 ---------- */
+.actbar{align-items:stretch;gap:10px;border-radius:var(--r-lg);padding:12px 16px;margin:14px 0}
+.actbar .lh{box-sizing:border-box;align-self:center;min-width:104px;margin-right:20px;border-radius:99px;padding:6px 14px;line-height:1.3;text-align:center}
+.actbar .it{flex:1 1 210px;min-width:0;display:grid;grid-template-columns:auto 1fr auto;gap:0 6px;border-radius:16px;padding:8px 14px;background:var(--soft)}
+.actbar .it:hover{background:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+.actbar .it b{grid-column:1/3;font-size:15px;line-height:1.45}
+.actbar em,.actbar .todo{grid-row:2;font-size:12.5px;line-height:1.5}
+.actbar .todo::before{content:'· '}
+.actbar .evgo{grid-column:3;grid-row:1/3;align-self:center}
+/* 標籤自成一行；活動剩一、兩個時平均撐滿 */
+@media(max-width:900px){.actbar .lh{width:104px;margin-right:calc(100% - 104px)}.actbar .it{flex-basis:200px}}
+
+/* ---------- 首頁：使用介紹 ---------- */
+.guide{margin:16px 0;padding:18px 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 34px}
+.guide h2{margin:0 0 6px;font-size:16px}
+.guide ul,.guide ol{margin:0;padding-left:1.3em;font-size:13.5px;line-height:1.85;color:var(--muted)}
+.guide li b{color:var(--text)}
+.guide .btn{margin-top:10px}
+
+/* ---------- 各頁說明文字、總進度列 ---------- */
+.hint{margin:-4px 4px 14px;font-size:13px;color:var(--muted)}
+.calc-hint{margin:16px 4px 0}
+.title-help{display:flex;align-items:center;gap:8px}
+.title-help .ibtn{width:32px;height:32px;font-size:14px}
+/* 總進度：和下面的內容左右切齊，進度條填滿中間，數字收在右邊 */
+.total-strip{display:flex;align-items:center;gap:8px;margin:0 4px 10px;font-size:12.5px;color:var(--muted)}
+.total-strip[hidden]{display:none}
+.total-strip>*{white-space:nowrap}
+.total-strip b{color:var(--text)}
+.total-strip .bar{flex:1;min-width:30px;margin:0 4px;height:6px}
+.total-strip>:nth-child(2),.total-strip>:nth-child(4){order:1}
+.total-strip>:nth-child(4){min-width:2.6em;text-align:right}
+.pet-acts{display:flex;gap:6px}
+
+/* ---------- 圖鑑：活動名稱可點 ---------- */
+button.nl-tag{border:0;background:none;padding:2px 0;position:relative}
+button.nl-tag:hover{text-decoration:underline;text-underline-offset:3px}
+button.nl-tag::after{content:"";position:absolute;inset:-7px -4px}
+
+/* ---------- 說明視窗：詳細說明 ---------- */
+.topic{border-top:1.5px dashed var(--line)}
+.topic summary{cursor:pointer;padding:10px 2px;font-weight:700}
+.topic summary:hover{color:var(--pop)}
+.topic>div{padding:0 2px 12px}
+.topic p{margin:8px 0 0;color:var(--muted)}
+
+@media(max-width:700px){
+  .entries{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .actbar{margin:12px 0;padding:12px}
+  .actbar .it{flex-basis:100%;column-gap:6px}
+  .entries .mini{padding:10px 12px}
+  .guide{grid-template-columns:minmax(0,1fr);padding:16px 18px}
+}
+
+/* 夜間：腳印圖示提亮（和底部導覽相同） */
+.mini .paw{font-style:normal;display:inline-block}
+:root[data-dark] .mini .paw{filter:invert(.7)}
+
+/* ---------- 圖鑑：烹飪的材料和售價留出距離；手機的售價標題一行、五個星級一行 ---------- */
+@media(min-width:701px) and (max-width:900px){.nl-dishes .nl-mid{column-gap:18px}}
+@media(max-width:700px){
+  .nl-sale{justify-content:space-between;gap:4px 7px}
+  .nl-sale>span:first-child{flex:1 0 100%}
+  .nl-sale>span+span small{margin-right:3px}
+}
+@media(max-width:360px){
+  .nl-sale{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 18px}
+  .nl-sale>span:first-child{grid-column:1/-1}
+}

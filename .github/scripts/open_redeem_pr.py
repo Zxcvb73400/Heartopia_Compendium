@@ -23,17 +23,19 @@ BASE = 'main'
 PREFIX = 'bot/redeem-codes-'
 MARK = re.compile(r'<!-- redeem-codes: ([A-Za-z0-9 ]+) -->')
 ROOT = DATA.parents[1]
-# 英文道具名稱 → 網站用的名稱。沒有列在這裡的不會自己翻譯
+# 英文道具名稱（單數、小寫）→ 網站用的名稱。沒有列在這裡的不會自己翻譯
 ITEMS = {
     'moonlight crystal': '月光水晶',
     'gold': '金幣',
     'wishing star': '滿願星',
     'repair kit': '維修盒',
     'crafty repair kit': '維修盒',
+    'rainbow bouquet': '彩虹花束',
+    'surprise gacha': '驚喜扭蛋',
     'growth booster': '生長素',
     'mermaid perfume': '人魚香水',
     'mermaid fish attractor': '人魚誘魚劑',
-    'quality fertilizer': '優質肥料',
+    'premium fertilizer': '優質肥料',
 }
 
 
@@ -45,22 +47,23 @@ def command(*args):
 
 
 def translate(text):
-    """「Moonlight Crystal ×50, Gold ×50,000」→ ['月光水晶×50', '金幣×50000']；有任何一項看不懂就回傳空清單。"""
+    """「50 Moonlight Crystals, 50,000 Gold」→ ['月光水晶×50', '金幣×50000']；有任何一項看不懂就回傳空清單。"""
     result = []
     for part in re.split(r',\s+', text.strip()):
-        found = re.fullmatch(r"([A-Za-z' -]+?)\s*[×x]\s*(\d[\d,]*)", part)
-        name = found and ITEMS.get(found[1].casefold())
+        found = re.fullmatch(r"(\d[\d,]*) ([A-Za-z' -]+)", part)
+        key = found[2].casefold() if found else ''
+        name = ITEMS.get(key) or ITEMS.get(key.removesuffix('s'))
         if not name:
             return []
-        result.append(name + '×' + found[2].replace(',', ''))
+        result.append(name + '×' + found[1].replace(',', ''))
     return result
 
 
 def entry(code, reward, until):
-    """轉成 redeem-codes.json 的一筆；來源只有日期，時間寫該日 23:59（台灣時間）。"""
+    """轉成 redeem-codes.json 的一筆；until 是台灣時間的 ISO 格式，其他寫法當成查不到。"""
     item = {'addedAt': datetime.now(TAIPEI).strftime('%Y-%m-%d'), 'code': code}
-    if re.fullmatch(r'\d{4}-\d\d-\d\d', until):
-        end = datetime.fromisoformat(until + 'T23:59:00+08:00')
+    if re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+08:00', until):
+        end = datetime.fromisoformat(until)
         item['expiresAt'] = end.isoformat()
     item['reward'] = translate(reward)
     if 'expiresAt' in item:
@@ -90,11 +93,11 @@ def body(items, new):
         '合併前請確認：',
         '- 遊戲內可以兌換，而且是台服的碼',
         '- 獎勵數量正確',
-        '- 到期時間正確；來源只寫日期，這裡一律先填當天 23:59',
+        '- 到期時間正確',
         '',
         '不要這組的話，直接關閉這個 Pull Request，之後不會再提。',
         '',
-        f'來源：[巴哈集中串]({FORUM})、[GamingonPhone]({REWARDS})',
+        f'來源：[巴哈集中串]({FORUM})、[heartopia.life]({REWARDS})',
         '',
         '<!-- redeem-codes: ' + ' '.join(i['code'] for i in items) + ' -->',
     ]

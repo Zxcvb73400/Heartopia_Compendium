@@ -2,7 +2,7 @@
 # 執行方式：GitHub → Actions → 兌換碼 → Run workflow，選一種模式
 #   只檢查：列出結果，不修改任何東西
 #   開 Pull Request：有新碼就開 Pull Request，按 Merge 之後網站才會變
-# 自動排程還沒開；兩種模式都在 GitHub 上測過之後，再拿掉下面 schedule 三行的 #
+# 另外每天自動執行兩次「開 Pull Request」；不想自動跑，把下面 schedule 三行刪掉
 name: 兌換碼
 
 on:
@@ -13,9 +13,9 @@ on:
         type: choice
         options: [只檢查, 開 Pull Request]
         default: 只檢查
-  # schedule: # 台灣時間每天 09:17、21:17
-  #   - cron: '17 1 * * *'
-  #   - cron: '17 13 * * *'
+  schedule: # 台灣時間每天 09:17、21:17
+    - cron: '17 1 * * *'
+    - cron: '17 13 * * *'
 
 permissions: {}
 

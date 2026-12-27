@@ -114,6 +114,10 @@ data/          圖鑑資料（JSON）
   achievements.json         「成就」頁的大滿貫與稱號（不計入圖鑑總數）
   pet-foods.json            「寵物」頁的食物清單（可用 link 連到圖鑑項目）
   activity-events.json、animal-preferences.json   活動事件場次、動物喜好（網站目前沒有讀取）
+.github/       兌換碼機器人（在 GitHub Actions 上執行，網站不會用到）
+  workflows/redeem-codes.yml       執行時間與模式
+  scripts/check_redeem_codes.py    抓來源並找出新碼
+  scripts/open_redeem_pr.py        有新碼時開 Pull Request
 ```
 
 ## 本機預覽
@@ -238,6 +242,16 @@ python -m http.server 8000
 - 到期時間看 `expiresAt`，畫面一律顯示台灣時間；沒有 `expiresAt` 才看舊欄位 `expires`（UTC 日期），兩個都沒寫代表長期有效。
 - 到期後會自動移到「已過期代碼」，不用手動處理。
 - 有期限且未過期的兌換碼會一起列在「即將到期」頁。
+
+**機器人**：每天台灣時間 09:17、21:17 檢查有沒有新的兌換碼（可能延遲），有新碼就開 Pull Request，**按 Merge 之後網站才會更新**。
+
+- 來源：有哪些碼看[巴哈姆特集中串](https://forum.gamer.com.tw/C.php?bsn=75403&snA=95)，獎勵與到期時間對照 [heartopia.life](https://heartopia.life/codes/)。
+- 獎勵或到期時間查不到時會開成草稿，在 Pull Request 裡補好 `reward`、`expiresAt` 再合併。新道具的中文名稱加在 `open_redeem_pr.py` 的 `ITEMS`。
+- 不要的碼直接關閉 Pull Request，之後不會再提；上一個沒處理完時不會開新的。
+- 來源讀不到或版面改變時會顯示執行失敗，不會改動資料。
+- 手動執行：GitHub → Actions → 兌換碼 → Run workflow。「只檢查」只列出結果；「開 Pull Request」和自動執行相同。
+- 需要的設定：Settings → Actions → General → Workflow permissions，勾選「Allow GitHub Actions to create and approve pull requests」。
+- 合併後，本機要先 `git pull` 才能再推送。
 
 ### 地點細節（`locationNotes`）與五星備註（`fiveStar.remark`）
 - 圖表上比地點更細的位置（礁石上、樹頂…）寫在 `"locationNotes": {"緩風海": "礁石上"}`，鍵必須和 `locations` 裡的地點完全相同。

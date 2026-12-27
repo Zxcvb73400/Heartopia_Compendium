@@ -2,7 +2,7 @@
 
 來源
   1. 巴哈姆特「心動小鎮」集中串第一篇的「目前可用」與「已失效」：決定有哪些碼
-  2. GamingonPhone 的兌換碼表格：只用來對照獎勵與到期日，讀不到也不影響結果
+  2. heartopia.life 的兌換碼表格：只用來對照獎勵與到期時間，讀不到也不影響結果
 
 用法
   python .github/scripts/check_redeem_codes.py
@@ -24,7 +24,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 FORUM = 'https://forum.gamer.com.tw/C.php?bsn=75403&snA=95'
-REWARDS = 'https://gamingonphone.com/guides/heartopia-redeem-codes-and-how-to-use-them/'
+REWARDS = 'https://heartopia.life/codes/'
 DATA = Path(__file__).resolve().parents[2] / 'data' / 'redeem-codes.json'
 TAIPEI = timezone(timedelta(hours=8))
 CODE = re.compile(r'[A-Za-z0-9]{5,30}')
@@ -90,23 +90,29 @@ def read_forum(page):
 
 
 def read_rewards(page):
-    """回傳 {小寫代碼: (代碼, 獎勵原文, 到期日)}，只看標題列有 ACTIVE 的表格。"""
+    """回傳 {小寫代碼: (代碼, 獎勵原文, 到期時間)}，只看標題列有 Code、Rewards、Expires 的表格。
+
+    到期時間換成台灣時間的 ISO 格式；寫法不同（例如同時列兩個日期）就保留原文，交給人判斷。
+    """
     result = {}
     for table in re.findall(r'<table.*?</table>', page, re.S):
         rows = [
-            [html.unescape(re.sub(r'<[^>]+>', '', cell)).strip() for cell in re.findall(r'<t[hd].*?>(.*?)</t[hd]>', row, re.S)]
+            [re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', cell))).strip() for cell in re.findall(r'<t[hd]\b.*?>(.*?)</t[hd]>', row, re.S)]
             for row in re.findall(r'<tr.*?</tr>', table, re.S)
         ]
-        if not rows or 'ACTIVE' not in ' '.join(rows[0]).upper():
+        if not rows or rows[0][:3] != ['Code', 'Rewards', 'Expires']:
             continue
         for row in rows[1:]:
-            if len(row) != 4 or not CODE.fullmatch(row[1]):
+            code = row[0].split(' ')[0] if len(row) >= 3 else ''  # 新碼後面會接 NEW 標籤
+            if not CODE.fullmatch(code):
                 continue
-            try:
-                until = datetime.strptime(row[3], '%B %d, %Y').strftime('%Y-%m-%d')
-            except ValueError:
-                until = row[3]
-            result[row[1].casefold()] = (row[1], row[2], until)
+            until = row[2]
+            if re.fullmatch(r'\d{4}-\d\d-\d\d \d\d:\d\d UTC', until):
+                try:
+                    until = datetime.strptime(until, '%Y-%m-%d %H:%M UTC').replace(tzinfo=timezone.utc).astimezone(TAIPEI).isoformat()
+                except ValueError:
+                    pass
+            result[code.casefold()] = (code, row[1], until)
     if not result:
         raise Problem('找不到兌換碼表格，版面可能改了')
     return result
@@ -143,8 +149,8 @@ def scan(forum_page, rewards_page):
     new = [(c, *rewards.get(c.casefold(), ('', '', ''))[1:]) for c in active if c.casefold() not in known | dead]
     out = [f'巴哈「目前可用」{len(active)} 組，網站還有效的 {len(alive)} 組。', '']
     if new:
-        out += [f'### 新的兌換碼：{len(new)} 組', '', '| 代碼 | 獎勵（來源原文） | 到期日 |', '|---|---|---|']
-        out += [f'| `{c}` | {safe(reward) or "查不到"} | {safe(until) or "查不到"} |' for c, reward, until in new]
+        out += [f'### 新的兌換碼：{len(new)} 組', '', '| 代碼 | 獎勵（來源原文） | 到期（台灣時間） |', '|---|---|---|']
+        out += [f'| `{c}` | {safe(reward) or "查不到"} | {safe(until[:16].replace("T", " ")) or "查不到"} |' for c, reward, until in new]
     else:
         out.append('### 沒有新的兌換碼')
 
@@ -159,14 +165,14 @@ def scan(forum_page, rewards_page):
         checks.append('網站有，但巴哈沒有列：' + '、'.join(f'`{c}`' for c in missing))
     extra = [v[0] for k, v in rewards.items() if k not in listed | dead | known]
     if extra:
-        checks.append('只有 GamingonPhone 有列：' + '、'.join(f'`{c}`' for c in extra))
+        checks.append('只有 heartopia.life 有列：' + '、'.join(f'`{c}`' for c in extra))
     if both:
         checks.append('巴哈同時列在可用和已失效，先不當新碼：' + '、'.join(f'`{c}`' for c in both))
     if unknown:
         checks.append('「目前可用」裡看不懂的文字：' + '、'.join(safe(s) for s in unknown[:10]))
     if checks:
         out += ['', '### 需要人看一下', ''] + ['- ' + s for s in checks]
-    out += ['', f'來源：[巴哈集中串]({FORUM})、[GamingonPhone]({REWARDS})。']
+    out += ['', f'來源：[巴哈集中串]({FORUM})、[heartopia.life]({REWARDS})。']
     return out, new
 
 
@@ -184,7 +190,7 @@ def run(description):
     sys.stdout.reconfigure(encoding='utf-8')
     args = argparse.ArgumentParser(description=description)
     args.add_argument('--forum', help='改讀存好的巴哈網頁')
-    args.add_argument('--rewards', help='改讀存好的 GamingonPhone 網頁')
+    args.add_argument('--rewards', help='改讀存好的 heartopia.life 網頁')
     args = args.parse_args()
 
     def source(path, url):

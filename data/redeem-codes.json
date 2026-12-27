@@ -4,7 +4,11 @@
     {
       "addedAt": "2026-12-28",
       "code": "BIGDEALS",
-      "reward": []
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×20"
+      ],
+      "expires": "2027-01-31"
     },
     {
       "addedAt": "2026-12-22",

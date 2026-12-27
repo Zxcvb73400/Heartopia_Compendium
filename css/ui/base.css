@@ -34,6 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 /* ---------- 頂部 ---------- */
 .topbar{position:sticky;top:0;z-index:30;background:var(--topbar-bg);box-shadow:var(--topbar-shadow);backdrop-filter:blur(8px)}
 .topbar-in{max-width:1200px;margin:auto;padding:10px 20px;display:flex;align-items:center;gap:20px}
+.site-name{margin:0;font:inherit}
 .brand{display:flex;align-items:center;gap:9px;border:0;background:none;padding:0;font-weight:800;font-size:17px;letter-spacing:.02em;white-space:nowrap}
 .logo{width:40px;height:40px;border-radius:11px;object-fit:cover;box-shadow:var(--logo-shadow)}
 .main-nav{display:flex;gap:4px;flex:1}
@@ -86,7 +87,7 @@ button:disabled{opacity:.45;cursor:default}
 
 /* ---------- 首頁：總進度 ---------- */
 .dash{padding:18px 20px;display:grid;grid-template-columns:minmax(220px,1.1fr) 2fr;gap:20px;align-items:center}
-.total h1{margin:0 0 6px;font-size:14px;color:var(--muted);font-weight:600}
+.total h2{margin:0 0 6px;font-size:14px;color:var(--muted);font-weight:600}
 .pct{font-size:40px;font-weight:900;line-height:1;color:var(--pop)}
 .pct small{font-size:14px;color:var(--muted);font-weight:500;margin-left:8px}
 .mini-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -162,7 +163,6 @@ button:disabled{opacity:.45;cursor:default}
 .nl-p{color:var(--tag-past)}
 .nl-sub{font-size:13px;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
 .nl-s{color:var(--muted);font-size:13px}
-.nl-ok{color:var(--pop);font-weight:700}
 .nl-chev{border:0;background:none;padding:0;color:var(--muted);font-size:20px;line-height:1;text-align:center}
 .nl-flag{position:absolute;right:0;top:0;font-size:11px;font-weight:700;color:var(--flag-fg);background:var(--flag-bg);padding:1px 10px;border-radius:0 0 0 10px;line-height:1.5}
 /* 材料名固定 8 個字寬（目前最長的名字），數量才會整張表對齊同一條線 */

@@ -44,7 +44,6 @@ const List = (() => {
   const economy = (row, star) => row.item.economics?.stars?.find(s => s.star === star);
   const price = (row, star) => economy(row, star)?.price ?? null;
   const profit = (row, star) => (JournalCore.excludesProfit(row.item) ? 'X' : economy(row, star)?.profit ?? null);
-  const currentSlot = () => Store.TIME_KEYS.indexOf(Store.filter(view.cat).time);
   const headOf = cat => (cat === 'dishes' ? ['材料', '★' + profitStar() + ' 售價', '★' + profitStar() + ' 利潤'] : HEAD[cat]);
 
   // [開始, 結束] 時段清單 → 「0–6、12–18 點」，相連合併、跨午夜合併
@@ -66,13 +65,11 @@ const List = (() => {
   const slotSpan = row => span(slots(row).map(i => [i * 6, i * 6 + 6]));
 
   const timeCell = row => {
-    const s = slots(row);
-    if (s.length === 4) return muted('全天');
-    return '<span class="' + (s.includes(currentSlot()) ? 'nl-ok' : '') + '">' + slotSpan(row) + '</span>';
+    return slots(row).length === 4 ? muted('全天') : slotSpan(row);
   };
   const weatherCell = list =>
     list && list.length
-      ? list.map(w => '<span class="' + (w === Store.filter(view.cat).weather ? 'nl-ok' : '') + '">' + esc(w) + '</span>').join('、')
+      ? esc(list.join('、'))
       : muted('不限');
 
   function birdCells(row) {
@@ -81,11 +78,7 @@ const List = (() => {
     if (five) {
       const ranges = [...String(five.timeLabel || '').matchAll(/(\d\d):00～(\d\d):00/g)].map(m => [+m[1], +m[2]]);
       if ((five.times || []).length === 4) time = '<b>全天</b>';
-      else if (ranges.length) {
-        const text = span(ranges), now = currentSlot() * 6;
-        const ok = text !== '全天' && ranges.some(([a, b]) => now >= a && now < b);
-        time = '<b class="' + (ok ? 'nl-ok' : '') + '">' + text + '</b>';
-      }
+      else if (ranges.length) time = '<b>' + span(ranges) + '</b>';
       weather = (five.weather || []).length ? '<b>' + weatherCell(five.weather) + '</b>' : muted('不限');
     }
     const general = (slots(row).length === 4 ? '全天' : slotSpan(row)) + '・' + (weathers(row) ? weathers(row).join('、') : '不限');

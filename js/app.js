@@ -1,5 +1,5 @@
 /* =====================================================================
- * app.js ── 畫面與互動（渲染表格、按鈕事件、成本計算機、備份還原）
+ * app.js ── 畫面與互動（渲染表格、按鈕事件、料理計算機、備份還原）
  *
  * 啟動流程：
  *   1. 呼叫 AtlasData.loadOrShowError() 讀取 data/ 資料夾（見 data-loader.js）
@@ -36,6 +36,9 @@
     JournalCore.applyEventSchedule(i, Date.now(), DATA.activitySchedules),
   );
   const ITEMS = ALL_ITEMS;
+  // 圖鑑裡列出的項目：不含取消勾選的過往活動
+  const listed = category => ITEMS.filter(i => i.category === category && JournalCore.isCounted(i, state.skipEvents));
+  const hasPast = () => JournalCore.hasPast(ITEMS, state.skipEvents);
   const RETIRED_ITEM_IDS = DATA.retiredItemIds || [];
   // 限時材料需要明確的來源標記；活動菜餚或活動關聯本身不代表食材限時。
   const LIMITED_MATERIALS = new Set(DATA.limitedMaterials || []);
@@ -65,7 +68,7 @@
     return candidates.sort((a, b) => (a.economics?.stars?.[0]?.price ?? Infinity) - (b.economics?.stars?.[0]?.price ?? Infinity))[0] || null;
   }
   /* ----------------------------------------------------------------
-   * 成本計算機：選料理 → 算食材成本與利潤
+   * 料理計算機：選料理 → 算食材成本與利潤
    * ---------------------------------------------------------------- */
   const calcPriceOverrides = new Map(),
     calcQtyOverrides = new Map(),
@@ -421,7 +424,7 @@
     });
   }
   /* ----------------------------------------------------------------
-   * 獨立頁面（成本計算機、成就、寵物、兌換碼、活動）：與圖鑑表格分開顯示
+   * 獨立頁面（料理計算機、成就、寵物、兌換碼、活動）：與圖鑑表格分開顯示
    * ---------------------------------------------------------------- */
   const PANELS = ['calculator', 'achievements', 'pets', 'redeem', 'event', 'expiring'];
   function setNavActive(button, active) {
@@ -476,7 +479,7 @@
     dishes:
       '<path d="M4 12h16c0 5-3 8-8 8s-8-3-8-8ZM2 12h20M8 8c-3-3 3-3 0-6m5 6c-3-3 3-3 0-6m5 6c-3-3 3-3 0-6M8 22h8"/>',
   };
-  // 成本計算機：計算機外框＋螢幕＋按鍵
+  // 料理計算機：計算機外框＋螢幕＋按鍵
   paths.calculator =
     '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6h8v3.5H8Z"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 17h.01M12 17h.01M15.5 13v4"/>';
   const icon = c =>
@@ -518,6 +521,12 @@
       storageAvailable = false;
       saveLocked = true;
       startupWarning = loaded.damaged;
+    } else {
+      const text = JournalCore.withDefaults(savedText);
+      if (text !== savedText) {
+        localStorage.setItem(KEY, text);
+        savedText = text;
+      }
     }
   } catch {
     storageAvailable = false; // 瀏覽器不允許本機儲存，下方開站檢查會提示
@@ -666,8 +675,8 @@
       // 成就與寵物：各自計算，不列入上方的全圖鑑進度
       `<button class="home-card home-card-panel" data-home-panel="achievements"><span class="home-card-title">${icon('achievements')}成就</span><strong>${achievementStats().done}</strong><small> / ${achievementStats().total} · 不計入總進度</small></button>` +
       `<button class="home-card home-card-panel" data-home-panel="pets"><span class="home-card-title">${icon('pets')}寵物</span><strong>${state.pets.length}</strong><small> 隻 · 飲食紀錄</small></button>` +
-      // 成本計算機入口固定放在最後
-      `<button class="home-card home-card-calculator" data-home-panel="calculator"><span class="home-card-title">${icon('calculator')}成本計算機</span><strong>試算</strong><small> · 料理材料與利潤</small></button>` +
+      // 料理計算機入口固定放在最後
+      `<button class="home-card home-card-calculator" data-home-panel="calculator"><span class="home-card-title">${icon('calculator')}料理計算機</span><strong>試算</strong><small> · 料理材料與利潤</small></button>` +
       '<div id="codeNote"></div>';
     Redeem.renderNote();
     const panel = openPanel();
@@ -684,7 +693,7 @@
     return item.category === 'plants' ? item.complete : !!done[item.id];
   }
   function updateProgress() {
-    const trackable = progressItems(state.done),
+    const trackable = progressItems(state.done).filter(i => JournalCore.isCounted(i, state.skipEvents)),
       isComplete = i => isProgressComplete(i, state.done),
       total = trackable.length,
       done = trackable.filter(isComplete).length,
@@ -707,6 +716,7 @@
       }
     }
     renderHome(trackable, isComplete, total, done, pct);
+    PastEvents.render();
     updatePanelCounts(); // 匯入備份等變動後，側欄成就／寵物數字一起更新
   }
   /* ----------------------------------------------------------------
@@ -715,7 +725,7 @@
   function configureCategory() {
     const c = state.active,
       f = state.filters[c],
-      group = ITEMS.filter(i => i.category === c);
+      group = listed(c);
     $('category-title').textContent =
       { fish: '釣魚', bugs: '捕蟲', birds: '觀鳥', plants: '園藝', dishes: '烹飪' }[c] + '圖鑑';
     $('category-icon').innerHTML = icon(c);
@@ -969,7 +979,7 @@
   }
   function renderFlowers() {
     const visible = JournalCore.visibleFlowers(
-      ITEMS.filter(i => i.category === 'plants'),
+      listed('plants'),
       state.filters.plants,
       state.done,
     );
@@ -1160,7 +1170,7 @@
     }
     const c = state.active,
       f = state.filters[c],
-      group = ITEMS.filter(i => i.category === c),
+      group = listed(c),
       visible = JournalCore.filterItems(group, f, state.done, LIMITED_MATERIALS);
     if (c === 'dishes' && materialSort) {
       const text = i => Object.keys(i.ingredients || {}).join(''),
@@ -1265,7 +1275,7 @@
     const filters = state.filters[state.active],
       word = filters.search;
     if (!inList || !word) return;
-    const named = ITEMS.filter(i => i.category === state.active && i.name.includes(word)),
+    const named = listed(state.active).filter(i => i.name.includes(word)),
       shown = new Set([...document.querySelectorAll('#rows .item-name')].map(el => el.textContent.trim()));
     if (named.every(i => shown.has(i.name))) return;
     Object.assign(filters, {
@@ -1296,11 +1306,19 @@
    * 篩選器：下拉選單、清除條件、篩選摘要
    * ---------------------------------------------------------------- */
   function updateKindDropdown() {
-    const selected = [...document.querySelectorAll('[data-kind-option]:checked')];
-    $('kind-all').checked = selected.length === 3;
+    // 過往活動全部不計入時不提供這一項，當作有選，才不影響其他類型
+    const boxes = [...document.querySelectorAll('[data-kind-option]')].filter(box => {
+      const hide = box.value === '過往活動' && !hasPast();
+      box.closest('label').hidden = hide;
+      if (hide) box.checked = true;
+      return !hide;
+    });
+    const selected = boxes.filter(box => box.checked),
+      all = selected.length === boxes.length;
+    $('kind-all').checked = all;
     $('kind-toggle').innerHTML =
       '<span>' +
-      esc(selected.length === 3 ? '全部' : selected.length ? selected.map(x => x.value).join('、') : '未選擇') +
+      esc(all ? '全部' : selected.length ? selected.map(x => x.value).join('、') : '未選擇') +
       '</span><span class="arrow" aria-hidden="true">▾</span>';
   }
   $('kind-toggle').addEventListener('click', () => {
@@ -1404,6 +1422,7 @@
     configureCategory();
   }
   /* 已套用的篩選：沒有結果時列出「清除篩選」會清掉的條件（天氣、時段不清除，所以不列）。 */
+  const kindText = f => f.kind.filter(k => k !== '過往活動' || hasPast()).join('、') || '未選擇收錄類型';
   function appliedFilters() {
     const c = state.active,
       f = state.filters[c],
@@ -1412,7 +1431,7 @@
     if (f.status !== 'all') list.push({ todo: '未完成', done: '已完成' }[f.status]);
     if (f.search) list.push('搜尋「' + f.search + '」');
     if (f.level !== 'all') list.push(f.level + ' 等以下');
-    if (f.kind.length !== 3) list.push(f.kind.length ? f.kind.join('、') : '未選擇收錄類型');
+    if (f.kind.length !== 3) list.push(kindText(f));
     if (habitat && f.location !== 'all') list.push($('location').selectedOptions[0]?.textContent || f.location);
     if (c === 'plants' && f.plantType !== 'all') list.push({ flower: '花卉', crop: '作物' }[f.plantType]);
     if (c === 'birds' && f.fiveStarOnly) list.push('僅五星');
@@ -1442,7 +1461,7 @@
       parts = [];
     parts.push(
       f.level === 'all' ? '不限等級' : f.level + ' 等以下',
-      f.kind.length === 3 ? '全部收錄類型' : f.kind.length ? f.kind.join('、') : '未選擇收錄類型',
+      f.kind.length === 3 ? '全部收錄類型' : kindText(f),
       { all: '全部完成狀態', todo: '未完成', done: '已完成' }[f.status],
     );
     if (f.search) parts.push('搜尋：' + f.search);
@@ -1530,7 +1549,7 @@
   }
   $('report-issue').addEventListener('click', () => {
     // 不在圖鑑分類裡時填目前的頁面，也不帶篩選條件
-    const page = homeVisible ? '首頁' : { calculator: '成本計算機', achievements: '成就', pets: '寵物', redeem: '兌換碼', event: eventName, expiring: '即將到期' }[openPanel()];
+    const page = homeVisible ? '首頁' : { calculator: '料理計算機', achievements: '成就', pets: '寵物', redeem: '兌換碼', event: eventName, expiring: '即將到期' }[openPanel()];
     $('report-text').value =
       '心動小鎮五星圖鑑 ' + currentReleaseLabel() + '\n分類：' +
       (page ||
@@ -1628,7 +1647,7 @@
     } else {
       e.target.closest('tr').classList.toggle('complete', !!state.done[id]);
       updateProgress();
-      const group = ITEMS.filter(i => i.category === state.active),
+      const group = listed(state.active),
         visible = JournalCore.filterItems(group, state.filters[state.active], state.done),
         pending = visible.filter(i => !i.trackable && !i.displayOnly).length;
       $('result-note').textContent =
@@ -2199,7 +2218,7 @@
   function showTopResults() {
     const q = topInput.value.trim();
     // 花卉以整種花為一筆，不逐色列出
-    const all = q ? [...ITEMS.filter(i => i.category !== 'plants'), ...JournalCore.flowerGroups(ITEMS, state.done)] : [];
+    const all = q ? JournalCore.categories.flatMap(c => (c === 'plants' ? JournalCore.flowerGroups(listed(c), state.done) : listed(c))) : [];
     topFound = [];
     topResults.hidden = !q;
     topResults.innerHTML =
@@ -2303,7 +2322,8 @@
   function petFoodItem(pet, f) {
     const status = !pet.eaten[f.id] ? 'none' : pet.liked[f.id] ? 'like' : 'dislike',
       choices = { none: ['○', '未吃過'], like: ['♥', '喜歡'], dislike: ['✕', '不喜歡'] };
-    const linked = ITEM_BY_ID.get(f.link);
+    const target = ITEM_BY_ID.get(f.link),
+      linked = target && JournalCore.isCounted(target, state.skipEvents) ? target : null;
     const name = linked
       ? `<button type="button" class="pet-food-link" data-pet-link="${esc(f.link)}" title="到${CATEGORY_LABEL[linked.category] || '圖鑑'}頁查看${esc(f.name)}">${esc(f.name)}<span aria-hidden="true"> ↗</span></button>`
       : esc(f.name);
@@ -2635,6 +2655,13 @@
     codeNote: (line, action) =>
       `<button class="home-card home-card-panel" data-home-panel="redeem"><span class="home-card-title">${icon('redeem')}兌換碼</span><strong>${line}</strong><small> · ${action}</small></button>`,
     schedules: () => DATA.activitySchedules || {},
+    skipEvents: () => state.skipEvents,
+    setSkipEvents: names => {
+      state.skipEvents = names;
+      JournalCore.syncSkipped(state, ALL_ITEMS);
+      save();
+      configureCategory();
+    },
     isDone: rowDone,
     eventRows,
     eventSections,

@@ -33,7 +33,7 @@ const Journal = (() => {
   // list：[{ key, name, done, total }]
   function record(list, done, total) {
     const percent = total ? (done / total) * 100 : 0;
-    return '<div class="rh"><div><h1><span class="hl">五星收集紀錄</span></h1><p><b>' + done + '</b> / ' + total + ' 項達成</p></div>'
+    return '<div class="rh"><div><h1><span class="hl">五星收集紀錄</span></h1><p><b>' + done + '</b> / ' + total + ' 項達成，<button type="button" class="past-btn" data-past></button></p></div>'
       + '<div class="sum">' + img(star(percent)) + '<span><b>' + Number(percent.toFixed(1)) + '</b><i>%</i></span></div></div>'
       + '<div class="row6">' + list.map(c => {
         const p = c.total ? (c.done / c.total) * 100 : 0;

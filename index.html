@@ -6,11 +6,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#FFF9F1">
-<title>心動小鎮五星圖鑑｜記錄你的五星進度</title>
-<meta name="description" content="心動小鎮五星圖鑑：查詢並追蹤釣魚、捕蟲、觀鳥五星條件、園藝花色、烹飪資料、成就與寵物飲食紀錄，並試算料理成本與利潤。此圖鑑非官方玩家整理，資料持續更新。">
+<title>心動小鎮五星圖鑑｜Heartopia 食譜、魚蟲鳥圖鑑與進度紀錄</title>
+<meta name="description" content="心動小鎮（Heartopia）非官方五星圖鑑：查詢釣魚、捕蟲、觀鳥的地點、時段與五星條件，園藝花色、料理食譜與成本利潤，並整理兌換碼。可勾選記錄收藏進度，免登入。">
 <link rel="canonical" href="https://heartopia-compendium.zyling.dev/">
-<meta property="og:title" content="心動小鎮五星圖鑑｜五星收藏圖鑑與料理成本計算">
-<meta property="og:description" content="查詢並追蹤釣魚、捕蟲、觀鳥五星條件、園藝花色、烹飪資料、成就與寵物飲食紀錄，並試算料理成本與利潤。此圖鑑非官方玩家整理，資料持續更新。">
+<meta property="og:title" content="心動小鎮五星圖鑑｜Heartopia 食譜、魚蟲鳥圖鑑與進度紀錄">
+<meta property="og:description" content="心動小鎮（Heartopia）非官方五星圖鑑：查詢釣魚、捕蟲、觀鳥的地點、時段與五星條件，園藝花色、料理食譜與成本利潤，並整理兌換碼。可勾選記錄收藏進度，免登入。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="心動小鎮五星圖鑑">
 <meta property="og:locale" content="zh_TW">
@@ -21,8 +21,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="心動小鎮五星圖鑑的圖片，展示釣魚、捕蟲、觀鳥、園藝與烹飪。">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="心動小鎮五星圖鑑｜收藏圖鑑與料理成本計算">
-<meta name="twitter:description" content="查詢並追蹤釣魚、捕蟲、觀鳥五星條件、園藝花色、烹飪資料、成就與寵物飲食紀錄，並試算料理成本與利潤。此圖鑑非官方玩家整理，資料持續更新。">
+<meta name="twitter:title" content="心動小鎮五星圖鑑｜Heartopia 食譜、魚蟲鳥圖鑑與進度紀錄">
+<meta name="twitter:description" content="心動小鎮（Heartopia）非官方五星圖鑑：查詢釣魚、捕蟲、觀鳥的地點、時段與五星條件，園藝花色、料理食譜與成本利潤，並整理兌換碼。可勾選記錄收藏進度，免登入。">
 <meta name="twitter:image" content="https://heartopia-compendium.zyling.dev/img/social-card.jpg?v=2026-11-28.2">
 <meta name="twitter:image:alt" content="心動小鎮五星圖鑑的圖片，展示釣魚、捕蟲、觀鳥、園藝、烹飪、寵物及成就。">
 <meta name="atlas-updated-at" content="2026-12-28T01:48:34+08:00">
@@ -32,8 +32,9 @@
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "心動小鎮五星圖鑑",
+    "alternateName": "Heartopia 五星圖鑑",
     "url": "https://heartopia-compendium.zyling.dev/",
-    "description": "非官方心動小鎮五星圖鑑，查詢並追蹤釣魚、捕蟲、觀鳥五星條件、園藝花色、烹飪資料、成就與寵物飲食紀錄，並試算料理成本與利潤。此圖鑑非官方玩家整理，資料持續更新。",
+    "description": "心動小鎮（Heartopia）非官方五星圖鑑：查詢釣魚、捕蟲、觀鳥的地點、時段與五星條件，園藝花色、料理食譜與成本利潤，並整理兌換碼。可勾選記錄收藏進度，免登入。",
     "inLanguage": "zh-Hant-TW"
   },
   {
@@ -59,6 +60,7 @@
 <link rel="stylesheet" href="css/ui/cloud.css?v=2026-12-26.4">
 <link rel="stylesheet" href="css/ui/redeem.css?v=2026-12-26.2">
 <link rel="stylesheet" href="css/ui/expiring.css?v=2026-12-26.3">
+<link rel="stylesheet" href="css/ui/past-events.css?v=2026-12-29.1">
 <link rel="stylesheet" href="css/ui/cloud-pages.css?v=2026-12-26.10">
 <script src="js/ui/appearance.js?v=2026-12-26.4"></script>
 </head>
@@ -103,14 +105,14 @@
   </div>
 </div></header>
 
-<noscript><div class="load-error"><h2>心動小鎮五星圖鑑</h2><p>非官方玩家整理的心動小鎮收藏圖鑑。這個網站需要開啟 JavaScript 才能使用。</p><ul><li><strong>釣魚、捕蟲、觀鳥</strong>：查詢出沒地點、時段、天氣與五星條件。</li><li><strong>園藝</strong>：花卉花色、作物生長時間與各星級售價。</li><li><strong>烹飪</strong>：料理食材、成本、售價與利潤，以及成本計算機。</li><li><strong>成就與寵物</strong>：記錄大滿貫稱號，以及寵物吃過、喜歡與不喜歡的食物。</li></ul><p>收藏進度只保存在你的瀏覽器，可匯出備份。</p></div></noscript>
+<noscript><div class="load-error"><h2>心動小鎮五星圖鑑</h2><p>非官方玩家整理的心動小鎮收藏圖鑑。這個網站需要開啟 JavaScript 才能使用。</p><ul><li><strong>釣魚、捕蟲、觀鳥</strong>：查詢出沒地點、時段、天氣與五星條件。</li><li><strong>園藝</strong>：花卉花色、作物生長時間與各星級售價。</li><li><strong>烹飪</strong>：料理食材、成本、售價與利潤，以及料理計算機。</li><li><strong>成就與寵物</strong>：記錄大滿貫稱號，以及寵物吃過、喜歡與不喜歡的食物。</li></ul><p>收藏進度只保存在你的瀏覽器，可匯出備份。</p></div></noscript>
 <main class="wrap">
   <div class="total-strip" id="totalStrip" hidden></div>
   <section class="view on" id="v-home">
     <div class="card dash">
       <div class="total">
         <h2>全圖鑑五星總進度</h2>
-        <div class="pct"><span id="totPct">0%</span><small id="totTxt"></small></div>
+        <div class="pct"><span id="totPct">0%</span><small><span id="totTxt"></span>，<button type="button" class="past-btn" data-past></button></small></div>
         <div class="bar"><i id="totBar"></i></div>
         <button type="button" class="btn pri" id="continueBtn">繼續收集</button>
         <p class="save-status" id="saveStatus" role="status"></p>
@@ -122,7 +124,7 @@
     <div class="actbar" id="actBar" hidden></div>
     <section class="card guide" aria-label="使用介紹">
       <div><h2>圖鑑可以查什麼？</h2>
-        <ul><li><b>釣魚／捕蟲／觀鳥</b>：依名稱、地點、天氣與時段查找。</li><li><b>園藝</b>：逐色勾選已收集的花卉、作物。</li><li><b>烹飪</b>：查食材與各星級售價，搭配成本計算機。</li><li><b>成就、寵物</b>：追蹤隱藏任務與寵物食物。</li></ul></div>
+        <ul><li><b>釣魚／捕蟲／觀鳥</b>：依名稱、地點、天氣與時段查找。</li><li><b>園藝</b>：逐色勾選已收集的花卉、作物。</li><li><b>烹飪</b>：查食材與各星級售價，搭配料理計算機。</li><li><b>成就、寵物</b>：追蹤隱藏任務與寵物食物。</li></ul></div>
       <div><h2>三步開始使用</h2>
         <ol><li>選擇圖鑑與條件，找到目標。</li><li>取得五星後勾選；花卉收齊全部花色才算完成。</li><li>定期匯出 JSON 備份；換裝置時匯入。</li></ol>
         <button type="button" class="btn" id="guideHelp">完整使用說明</button></div>
@@ -167,7 +169,7 @@
   </section>
 
   <section class="view" id="v-calc">
-    <div class="page-title"><div class="title-help"><h2>料理成本計算機</h2><button type="button" class="ibtn" id="calcHelpBtn" title="計算機使用教學" aria-label="開啟成本計算機使用教學" aria-haspopup="dialog">?</button></div><p>最多選 6 道料理比較利潤；同名材料單價全域連動</p></div>
+    <div class="page-title"><div class="title-help"><h2>料理計算機</h2><button type="button" class="ibtn" id="calcHelpBtn" title="計算機使用教學" aria-label="開啟料理計算機使用教學" aria-haspopup="dialog">?</button></div><p>最多選 6 道料理比較利潤；同名材料單價全域連動</p></div>
     <div class="split">
       <div>
         <div class="search calc-search"><input id="calcSearch" type="search" placeholder="搜尋料理或自訂料理" autocomplete="off" aria-label="加入料理"><div class="gres" id="calcResults" hidden></div></div>
@@ -185,7 +187,7 @@
   </section>
 
   <section class="view" id="v-pets">
-    <div class="page-title"><h2>寵物食譜紀錄</h2><p>點圖示即可切換狀態</p></div>
+    <div class="page-title"><h2>寵物</h2><p>點圖示即可切換狀態</p></div>
     <p class="hint">吃過但沒有喜歡，就算不喜歡。如果試不出來，可能是因為愛吃與否不只跟食物種類有關，也和餵食數量有關；這裡只記錄喜歡／不喜歡，其他觀察（例如要餵幾隻）可以寫在每樣食物的備註。</p>
     <div class="pet-pick" id="petPick"></div>
     <form class="card pet-form" id="petForm" autocomplete="off" hidden>
@@ -253,7 +255,7 @@
   <div class="dlg-h"><h3>使用說明</h3><button type="button" class="ibtn" data-close aria-label="關閉">×</button></div>
   <div class="dlg-b">
     <h4>圖鑑可以查什麼？</h4>
-    <ul><li><b>釣魚／捕蟲／觀鳥</b>：依名稱、地點、天氣與時段查找。</li><li><b>園藝</b>：逐色勾選已收集的花卉、作物。</li><li><b>烹飪</b>：查食材與各星級售價，搭配成本計算機。</li><li><b>成就、寵物</b>：追蹤隱藏任務與寵物食物。</li></ul>
+    <ul><li><b>釣魚／捕蟲／觀鳥</b>：依名稱、地點、天氣與時段查找。</li><li><b>園藝</b>：逐色勾選已收集的花卉、作物。</li><li><b>烹飪</b>：查食材與各星級售價，搭配料理計算機。</li><li><b>成就、寵物</b>：追蹤隱藏任務與寵物食物。</li></ul>
     <h4>三步開始使用</h4>
     <ol><li>選擇圖鑑與條件，找到目標。</li><li>取得五星後勾選；花卉收齊全部花色才算完成。</li><li>定期匯出 JSON 備份；換裝置時匯入。</li></ol>
     <h4>瀏覽設定</h4>
@@ -269,7 +271,7 @@
   </div>
 </dialog>
 <dialog id="calcHelpDlg" aria-labelledby="calcHelpTitle">
-  <div class="dlg-h"><h3 id="calcHelpTitle">成本計算機使用教學</h3><button type="button" class="ibtn" data-close aria-label="關閉計算機教學">×</button></div>
+  <div class="dlg-h"><h3 id="calcHelpTitle">料理計算機使用教學</h3><button type="button" class="ibtn" data-close aria-label="關閉計算機教學">×</button></div>
   <div class="dlg-b">
     <ol><li><b>選料理</b>：點開選單瀏覽所有料理，或輸入名稱搜尋；最上方可建立「＋ 自訂料理」。</li><li><b>調整材料</b>：修改每份用量與單價，或新增材料。同名材料的單價會同步套用至所有料理。</li><li><b>比較結果</b>：再選其他料理加入比較，查看每份成本與 1～5 星利潤。</li></ol>
     <h4>計算與保存須知</h4>
@@ -299,18 +301,19 @@
   </div>
 </dialog>
 <div id="toast" role="status"></div>
-<script src="js/journal-core.js?v=2026-12-26.6"></script>
-<script src="js/data-loader.js?v=2026-12-26.1"></script>
-<script src="js/ui/store.js?v=2026-12-26.13"></script>
-<script src="js/ui/shell.js?v=2026-12-26.8"></script>
-<script src="js/ui/detail.js?v=2026-12-26.1"></script>
-<script src="js/ui/list.js?v=2026-12-28.1"></script>
-<script src="js/ui/site.js?v=2026-12-26.8"></script>
-<script src="js/ui/daily.js?v=2026-12-26.11"></script>
-<script src="js/ui/calc.js?v=2026-12-26.1"></script>
-<script src="js/ui/achievements.js?v=2026-12-25.4"></script>
-<script src="js/ui/pets.js?v=2026-12-26.2"></script>
-<script src="js/ui/redeem.js?v=2026-12-26.11"></script>
-<script src="js/ui/expiring.js?v=2026-12-26.4"></script>
+<script defer src="js/journal-core.js?v=2026-12-29.1"></script>
+<script defer src="js/data-loader.js?v=2026-12-29.1"></script>
+<script defer src="js/ui/store.js?v=2026-12-29.1"></script>
+<script defer src="js/ui/shell.js?v=2026-12-29.1"></script>
+<script defer src="js/ui/detail.js?v=2026-12-26.1"></script>
+<script defer src="js/ui/list.js?v=2026-12-29.1"></script>
+<script defer src="js/ui/site.js?v=2026-12-26.8"></script>
+<script defer src="js/ui/daily.js?v=2026-12-26.11"></script>
+<script defer src="js/ui/calc.js?v=2026-12-29.1"></script>
+<script defer src="js/ui/achievements.js?v=2026-12-25.4"></script>
+<script defer src="js/ui/pets.js?v=2026-12-29.1"></script>
+<script defer src="js/ui/redeem.js?v=2026-12-26.11"></script>
+<script defer src="js/ui/expiring.js?v=2026-12-26.4"></script>
+<script defer src="js/ui/past-events.js?v=2026-12-29.1"></script>
 </body>
 </html>

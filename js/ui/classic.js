@@ -102,6 +102,8 @@ const Store = {
   HABITAT: ['fish', 'bugs', 'birds'],
   TIME_KEYS: ['0-6時', '6-12時', '12-18時', '18-24時'],
   schedules: () => Classic.app().schedules(),
+  skipEvents: () => Classic.app().skipEvents(),
+  setSkipEvents: names => Classic.app().setSkipEvents(names),
   isDone: row => Classic.app().isDone(row),
   setFilter: (category, patch) => Classic.app().setFilter(category, patch),
 };

@@ -311,6 +311,23 @@ const JournalCore = (() => {
     if (mark === false || mark === '否' || mark === '不可用' || mark === '不可製作') return false;
     return item.kind === '日常' || item.kind === '當前活動';
   }
+  // 玩家取消勾選的過往活動不計入進度與總數，也不列在圖鑑裡；活動復刻時照常計入
+  const isCounted = (item, skipEvents = []) => item.kind !== '過往活動' || !skipEvents.includes(item.eventName);
+  // 圖鑑裡還有沒有過往活動；全部取消勾選時，「收錄類型」就不提供這一項
+  const hasPast = (items, skipEvents = []) => items.some(i => i.kind === '過往活動' && isCounted(i, skipEvents));
+  // 勾選的活動改變後，讓篩選跟著成立：沒有過往活動時當作有選（不影響其他類型），已經不存在的地點改回全部
+  function syncSkipped(state, items) {
+    if (!state.skipEvents.length) return;
+    const past = hasPast(items, state.skipEvents);
+    for (const c of categories) {
+      const f = state.filters[c];
+      if (!past && f.kind.every(k => k === '過往活動')) f.kind = defaults(c).kind;
+      else if (!past && !f.kind.includes('過往活動')) f.kind = [...f.kind, '過往活動'];
+      if (f.location === 'all') continue;
+      const places = locationChoices(items.filter(i => i.category === c && isCounted(i, state.skipEvents)));
+      if (![...places.groups.map(x => 'group:' + x), ...places.exact.map(x => 'exact:' + x)].includes(f.location)) f.location = 'all';
+    }
+  }
   /* ----------------------------------------------------------------
    * 篩選：依搜尋字、等級、天氣、時段、地點等條件過濾
    * ---------------------------------------------------------------- */
@@ -474,6 +491,11 @@ const JournalCore = (() => {
     }
     return { state: sanitizeState(value, items, retiredIds), damaged };
   }
+  // 開站時把「過往活動計入總數」的預設值寫進存檔，其他內容不變。只在存檔沒有損壞時使用
+  function withDefaults(text) {
+    const value = text ? JSON.parse(text) : {};
+    return Array.isArray(value.skipEvents) ? text : JSON.stringify({ done: {}, ...value, skipEvents: [] });
+  }
   // 寫入前先併入其他分頁剛存的紀錄。base 是這個分頁上次讀寫時的 [done, achievements, pets]（JSON 文字），
   // 這個分頁改過的以這裡為準，其餘跟著最新存檔；直接修改 state。存檔壞掉時回傳說明文字，不可寫入
   function mergeSaved(text, base, state, items, retiredIds = []) {
@@ -585,6 +607,11 @@ const JournalCore = (() => {
     syncHabitatFilters(state, ['fish', 'bugs', 'birds'].includes(state.active) ? state.active : 'fish');
     state.achievements = sanitizeFlags(value.achievements);
     state.pets = sanitizePets(value.pets);
+    // 不計入總數的過往活動（活動名稱）；不比對目前資料，活動暫時下架時設定也不會消失
+    state.skipEvents = Array.isArray(value.skipEvents)
+      ? [...new Set(value.skipEvents.filter(n => typeof n === 'string' && n && n.length <= 60))].slice(0, 300)
+      : [];
+    syncSkipped(state, items);
     return state;
   }
   /* ----------------------------------------------------------------
@@ -670,6 +697,9 @@ const JournalCore = (() => {
     excludesProfit,
     compareItems,
     isCurrentEvent,
+    isCounted,
+    hasPast,
+    syncSkipped,
     defaults,
     kindLabel,
     kindClass,
@@ -685,6 +715,7 @@ const JournalCore = (() => {
     syncHabitatFilters,
     sanitizeState,
     loadSaved,
+    withDefaults,
     mergeSaved,
     readBackup,
     mergePets,

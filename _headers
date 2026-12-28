@@ -1,0 +1,10 @@
+# Cloudflare 的快取設定：檔案換了 ?v= 版本號就會重新下載，所以可以先存在玩家的瀏覽器裡
+# HTML 與 data/ 不設定，每次開啟都會確認有沒有更新
+/css/*
+  Cache-Control: public, max-age=604800
+/js/*
+  Cache-Control: public, max-age=604800
+/font/*
+  Cache-Control: public, max-age=604800
+/img/*
+  Cache-Control: public, max-age=86400

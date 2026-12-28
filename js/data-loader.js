@@ -132,28 +132,23 @@ const AtlasData = (() => {
     const meta = await fetchJson('meta.json');
     const version = meta.dataVersion;
 
-    const [shared, activitySchedules, retiredItemIds, materialFile, ...categoryLists] = await Promise.all([
+    // 更新紀錄、成就、寵物食物讀不到時用空的內容代替，不影響圖鑑本身
+    const optional = (name, fallback) => fetchJson(name, version).catch(error => {
+      console.warn('讀取失敗：' + name, error);
+      return fallback;
+    });
+
+    // 全部一起讀，不要一個等一個
+    const [shared, activitySchedules, retiredItemIds, materialFile, changelog, achievementFile, petFoodFile, ...categoryLists] = await Promise.all([
       fetchJson('shared.json', version),
       fetchJson('activity-schedules.json', version),
       fetchJson('retired-ids.json', version),
       fetchJson('material-catalog.json', version),
+      optional('changelog.json', []),
+      optional('achievements.json', {}),
+      optional('pet-foods.json', {}),
       ...CATEGORY_NAMES.map(name => fetchJson(name + '.json', version)),
     ]);
-
-    // 更新紀錄獨立在 changelog.json；讀不到時不影響圖鑑本身
-    const changelog = await fetchJson('changelog.json', version).catch(error => {
-      console.warn('更新紀錄讀取失敗', error);
-      return [];
-    });
-
-    // 成就與寵物食物清單：獨立頁面用，讀不到時該頁顯示「資料待補」，不影響圖鑑本身
-    const [achievementFile, petFoodFile] = await Promise.all(
-      ['achievements.json', 'pet-foods.json'].map(name =>
-        fetchJson(name, version).catch(error => {
-          console.warn('讀取失敗：' + name, error);
-          return {};
-        })),
-    );
 
     const items = CATEGORY_NAMES.flatMap((category, index) =>
       (category === 'plants' ? expandFlowerSpecies(categoryLists[index]) : categoryLists[index])

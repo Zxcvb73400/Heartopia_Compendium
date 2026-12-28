@@ -6,7 +6,7 @@
  * ===================================================================== */
 /* 電腦有裝這套字就直接用；沒有才下載抽過字的版本（tools/gen-font.js 產生，授權見 font/OFL.txt） */
 /* 不用 local()：電腦裡安裝的版本把「角」當成附加符號，寬度變 0、和下一個字疊在一起 */
-@font-face{font-family:"Atlas Round";font-display:swap;src:url(../../font/atlas-round.woff2?v=12) format("woff2")}
+@font-face{font-family:"Atlas Round";font-display:swap;src:url(../../font/atlas-round.woff2?v=13) format("woff2")}
 
 :root{
   --text:#3E3226;--muted:#77674F;--soft:#FBF2E6;--soft2:#EFE3D2;--line:#E8DCC8;

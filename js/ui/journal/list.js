@@ -10,6 +10,9 @@ const List = (() => {
   const NOUN = { fish: '魚類', bugs: '蟲類', birds: '鳥類', plants: '花卉或作物', dishes: '料理' };
   const TIMES = ['0–6', '6–12', '12–18', '18–24'];
   const KINDS = ['日常', '當前活動', '過往活動'];
+  // 過往活動全部不計入時，收錄類型不提供也不顯示「過往活動」
+  const kindsShown = () => (Store.hasPast() ? KINDS : KINDS.slice(0, 2));
+  const kindText = f => f.kind.filter(k => kindsShown().includes(k)).join('、') || '未選擇收錄類型';
   const WEATHER_STICKER = { 晴: 'wx-sun', 雨: 'wx-rain', 彩虹: 'wx-rb' };
   const WEATHER = [['晴', '晴天'], ['雨', '雨天'], ['彩虹', '彩虹日'], ['rainbow-only', '彩虹日限定']];
   const HEAD = {
@@ -291,7 +294,7 @@ const List = (() => {
   function conditions(cat) {
     const f = Store.filter(cat), out = [];
     if (f.level !== 'all') out.push([f.level + ' 等以下', { level: 'all' }]);
-    if (f.kind.length !== KINDS.length) out.push([f.kind.length ? f.kind.join('、') : '未選擇收錄類型', { kind: [...KINDS] }]);
+    if (f.kind.length !== KINDS.length) out.push([kindText(f), { kind: [...KINDS] }]);
     if (Store.HABITAT.includes(cat) && f.location !== 'all') out.push([locationLabel(cat, f.location), { location: 'all' }]);
     if (f.cookableOnly) out.push(['當前可獲取', { cookableOnly: false }]);
     else if (cat === 'dishes' && f.craftableOnly) out.push(['當前可製作', { craftableOnly: false }]);
@@ -337,7 +340,7 @@ const List = (() => {
       '<label class="adv-check"><input type="checkbox" data-adv="' + key + '"' + (checked ? ' checked' : '') + (disabled ? ' disabled' : '') + '>' + label + '</label>';
     $('#adv').innerHTML =
       '<label>愛好等級（含以下）<select data-adv="level">' + option('all', '不限', f.level) + Array.from({ length: 14 }, (_, i) => String(i + 1)).map(v => option(v, v + ' 等', f.level)).join('') + '</select></label>'
-      + '<fieldset><legend>收錄類型</legend>' + KINDS.map(k => '<label class="adv-check"><input type="checkbox" data-kind="' + k + '"' + (f.kind.includes(k) ? ' checked' : '') + '>' + k + '</label>').join('') + '</fieldset>'
+      + '<fieldset><legend>收錄類型</legend>' + kindsShown().map(k => '<label class="adv-check"><input type="checkbox" data-kind="' + k + '"' + (f.kind.includes(k) ? ' checked' : '') + '>' + k + '</label>').join('') + '</fieldset>'
       + (habitat ? '<label>地點<select data-adv="location">' + option('all', '不限', f.location) + Store.places(c).map(p => option('group:' + p, locationLabel(c, p), f.location)).join('') + '</select></label>' : '')
       + check('cookableOnly', '當前可獲取', f.cookableOnly)
       + (c === 'dishes' ? check('craftableOnly', '當前可製作', f.craftableOnly || f.cookableOnly, f.cookableOnly) : '')
@@ -364,7 +367,7 @@ const List = (() => {
   function renderTable() {
     const list = sorted(Store.visible(view.cat, view.query));
     renderSort();
-    const hidden = Store.rows(view.cat).length - list.length;
+    const hidden = Store.shown(view.cat).length - list.length;
     $('#listCount').textContent = '顯示 ' + list.length + ' 項' + (hidden ? ' · 另有 ' + hidden + ' 項未顯示' : '');
     $('#listBox').innerHTML = list.length ? table(view.cat, list, true) : emptyState();
   }
@@ -374,7 +377,7 @@ const List = (() => {
     const c = view.cat, f = Store.filter(c), habitat = Store.HABITAT.includes(c);
     const parts = [
       f.level === 'all' ? '不限等級' : f.level + ' 等以下',
-      f.kind.length === 3 ? '全部收錄類型' : f.kind.length ? f.kind.join('、') : '未選擇收錄類型',
+      f.kind.length === 3 ? '全部收錄類型' : kindText(f),
       { all: '全部完成狀態', todo: '未完成', done: '已完成' }[f.status],
     ];
     if (view.query) parts.push('搜尋：' + view.query);
@@ -491,7 +494,7 @@ const List = (() => {
     const word = view.query && view.query === jumped.name ? jumped.word || view.query : view.query;
     show(cat, word);
     if (!word) return;
-    const named = Store.rows(cat).filter(row => row.name.includes(word));
+    const named = Store.shown(cat).filter(row => row.name.includes(word));
     const shown = new Set(Store.visible(cat, word));
     if (named.every(row => shown.has(row))) return;
     const { status } = Store.filter(cat);
@@ -618,7 +621,7 @@ const List = (() => {
     $('#adv').addEventListener('change', e => {
       const t = e.target;
       if (t.dataset.kind) {
-        Store.setFilter(view.cat, { kind: [...$('#adv').querySelectorAll('[data-kind]:checked')].map(x => x.dataset.kind) });
+        Store.setFilter(view.cat, { kind: [...$('#adv').querySelectorAll('[data-kind]:checked')].map(x => x.dataset.kind).concat(Store.hasPast() ? [] : '過往活動') });
       } else if (t.dataset.adv) {
         const patch = { [t.dataset.adv]: t.type === 'checkbox' ? t.checked : t.value };
         // 料理勾「當前可獲取」時一定也要可製作（同原版）

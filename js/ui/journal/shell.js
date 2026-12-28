@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     Daily.render();
     Achievements.render();
     Pets.render();
+    PastEvents.render();
     Site.renderStatus();
     $('#backupDot').hidden = Store.changes() < 10;
     $('#saveStatus').classList.toggle('due', Store.changes() >= 10);
@@ -105,7 +106,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       results.hidden = !q;
       results.innerHTML = Object.keys(List.CATS).map(c => {
         const hits = q
-          ? Store.rows(c)
+          ? Store.shown(c)
               .filter(row => row.name.includes(q))
               .sort((a, b) => (b.name === q) - (a.name === q) || b.name.startsWith(q) - a.name.startsWith(q))
           : [];

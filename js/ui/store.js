@@ -162,6 +162,10 @@ const Store = (() => {
     state = loaded.state;
     locked = false;
     if (loaded.damaged) lock(loaded.damaged);
+    else if (fresh) {
+      const text = JournalCore.withDefaults(savedText);
+      if (text !== savedText && write(KEY, text)) savedText = text;
+    }
     if (fresh) resetSession();
     else allowed = {};
     const hasProgress = Object.keys(state.done).length || Object.keys(state.achievements).length || state.pets.length;
@@ -251,7 +255,14 @@ const Store = (() => {
   const toggleColor = (row, index) => row.fixed || mark([row.ids[index]], !state.done[row.ids[index]]);
 
   const trackable = c => rows[c].filter(row => !row.fixed);
-  const progress = c => [rows[c].filter(isDone).length, trackable(c).length];
+  // 圖鑑裡列出的項目：不含取消勾選的過往活動
+  const shown = c => rows[c].filter(row => JournalCore.isCounted(row.item, state.skipEvents));
+  const hasPast = () => JournalCore.hasPast(items, state.skipEvents);
+  // 進度與總數：不含玩家取消勾選的過往活動
+  const progress = c => {
+    const counted = shown(c).filter(row => !row.fixed);
+    return [counted.filter(isDone).length, counted.length];
+  };
 
   /* ---------- 篩選 ---------- */
 
@@ -276,7 +287,7 @@ const Store = (() => {
   function visible(c, query) {
     const ids = query ? passing(c, { search: query }) : (allowed[c] = allowed[c] || passing(c));
     const status = state.filters[c].status;
-    return rows[c].filter(
+    return shown(c).filter(
       row =>
         row.ids.some(id => ids.has(id)) &&
         (status === 'all' || (status === 'done') === isDone(row)),
@@ -317,7 +328,7 @@ const Store = (() => {
     JournalCore.syncHabitatFilters(state, c);
     commit();
   }
-  const places = c => JournalCore.locationChoices(items.filter(i => i.category === c)).groups;
+  const places = c => JournalCore.locationChoices(items.filter(i => i.category === c && JournalCore.isCounted(i, state.skipEvents))).groups;
 
   // 從搜尋跳到某一項時放寬條件；回傳 true 代表時段或天氣也被切換了
   function reveal(row) {
@@ -415,7 +426,7 @@ const Store = (() => {
 
   /* ---------- 成就、寵物、料理計算機需要的資料 ---------- */
 
-  const findRow = id => JournalCore.categories.flatMap(c => rows[c]).find(row => row.ids.includes(id));
+  const findRow = id => JournalCore.categories.flatMap(shown).find(row => row.ids.includes(id));
 
   function setAchievements(ids, on) {
     for (const id of ids) {
@@ -435,6 +446,12 @@ const Store = (() => {
       commit();
     },
     save: commit,
+    skipEvents: () => state.skipEvents,
+    setSkipEvents(names) {
+      state.skipEvents = names;
+      JournalCore.syncSkipped(state, items);
+      commit();
+    },
     data: () => data,
     items: c => items.filter(i => i.category === c),
     KEY,
@@ -443,6 +460,8 @@ const Store = (() => {
     load,
     onChange: fn => listeners.push(fn),
     rows: c => rows[c],
+    shown,
+    hasPast,
     switchCategory,
     clearFilters,
     lastView,

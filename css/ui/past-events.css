@@ -1,0 +1,40 @@
+/* =====================================================================
+ * past-events.css ── 選擇計入總數的過往活動（三個外觀共用，顏色用各外觀的變數）
+ * ===================================================================== */
+/* 接在達成項數後面的文字按鈕；換行時整段一起換，可點範圍上下各多 8px */
+.past-btn{position:relative;min-height:0;margin:0;padding:0;border:0;border-radius:2px;background:none;box-shadow:none;color:inherit;font:inherit;line-height:inherit;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.past-btn::after{content:'';position:absolute;inset:-8px 0}
+.past-btn:hover{color:var(--text)}
+/* 圓框首頁：放不下時文字在百分比右邊自己折行 */
+.dash .pct{display:flex;align-items:baseline;align-items:last baseline}
+.dash .pct small{line-height:1.5}
+
+/* 原版的收錄類型選單：沒有過往活動時收起那一項 */
+.kind-menu label[hidden]{display:none}
+
+#pastDlg{max-width:460px;padding:0;overflow:hidden}
+#pastDlg[open]{display:flex;flex-direction:column;max-height:85dvh}
+#pastDlg>p{margin:0;padding:12px 20px;font-size:14px;line-height:1.6;color:var(--muted);text-wrap:balance}
+.past-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px 14px 20px;border-bottom:1px solid var(--line)}
+.past-h h3{margin:0;font-size:18px;line-height:1.4}
+#pastDlg button{min-height:40px;padding:0 10px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--text);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+#pastDlg button:hover{background:var(--soft2)}
+#pastDlg .past-x{width:40px;padding:0;font-size:20px;line-height:1}
+#pastDlg ul{flex:1;min-height:0;margin:0;padding:0 20px;list-style:none;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
+#pastDlg li{margin:0;border-bottom:1px solid var(--line)}
+#pastDlg li:last-child{border-bottom:0}
+#pastDlg label{display:flex;align-items:center;gap:12px;padding:9px 0;cursor:pointer}
+#pastDlg input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--accent)}
+#pastDlg input:focus-visible{outline:2px solid var(--pop);outline-offset:2px}
+#pastDlg label span{flex:1;min-width:0}
+#pastDlg label b{display:block;font-size:15px;line-height:1.4;color:var(--text)}
+#pastDlg label small{display:block;font-size:12.5px;line-height:1.5;color:var(--muted)}
+#pastDlg label em{flex:none;font-style:normal;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.past-f{display:flex;align-items:center;gap:4px;padding:8px 12px 8px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.past-f span{flex:1;min-width:0}
+.past-f i{font-style:normal;white-space:nowrap}
+/* 手機橫放：標題與說明縮一點，清單才有空間 */
+@media(max-height:480px){
+  #pastDlg[open]{max-height:calc(100dvh - 16px)}
+  #pastDlg .past-h,#pastDlg>p{padding-block:6px}
+}

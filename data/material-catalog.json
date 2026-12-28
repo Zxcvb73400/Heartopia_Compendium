@@ -858,6 +858,12 @@
       "aliases": []
     },
     {
+      "name": "青蝦",
+      "cost": 50,
+      "limited": false,
+      "aliases": []
+    },
+    {
       "name": "海蝦",
       "cost": 50,
       "limited": false,

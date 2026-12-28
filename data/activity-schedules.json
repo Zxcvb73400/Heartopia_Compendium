@@ -68,10 +68,9 @@
   },
   "仲夏端陽": {
     "activityType": "活動",
-    "startsAt": "2026-06-10T05:59:00+08:00",
-    "endsAt": "2026-06-10T05:59:00+08:00",
+    "startsAt": "2026-06-19T05:59:00+08:00",
+    "endsAt": "2026-07-06T05:59:00+08:00",
     "status": "expired",
-    "dateNote": "使用者指定過去日期，非實際活動期間",
     "outsideAvailable": true,
     "requiresActivityStation": false,
     "tokenName": "無"
@@ -96,7 +95,6 @@
     "activityType": "活動",
     "startsAt": "2026-10-30T05:59:00+08:00",
     "endsAt": "2026-11-16T05:59:00+08:00",
-    "dateNote": "兌換商店開放至 2026-11-23 05:59",
     "outsideAvailable": true,
     "requiresActivityStation": false,
     "tokenName": "無"
@@ -144,12 +142,20 @@
     "requiresActivityStation": false,
     "tokenName": "無"
   },
+  "黃油小熊": {
+    "activityType": "聯動",
+    "startsAt": "2026-06-06T05:59:00+08:00",
+    "endsAt": "2026-06-29T05:59:00+08:00",
+    "outsideAvailable": true,
+    "requiresActivityStation": false,
+    "tokenName": "無"
+  },
   "三麗鷗": {
     "activityType": "聯動",
     "startsAt": "2026-07-17T05:59:00+08:00",
-    "endsAt": "2026-08-23T05:59:00+08:00",
+    "endsAt": "2026-08-24T05:59:00+08:00",
     "status": "expired",
-    "dateNote": "使用者確認活動已過期；日期依國際服活動整理站補上，另有來源記載至 8/24",
+    "dateNote": "台服採 8/24；國際服活動整理站記載至 8/23",
     "outsideAvailable": true,
     "requiresActivityStation": false,
     "tokenName": "無"
@@ -174,7 +180,6 @@
     "activityType": "聯動",
     "startsAt": "2026-09-30T05:59:00+08:00",
     "endsAt": "2026-10-26T05:59:00+08:00",
-    "dateNote": "兌換商店開放至 2026-11-02 05:59",
     "outsideAvailable": true,
     "requiresActivityStation": false,
     "tokenName": "無"

@@ -1,4 +1,4 @@
-"""有新的兌換碼時，開一個 Pull Request 等人確認；按 Merge 之前網站不會變。
+"""有新的兌換碼時直接推 main 上站；資料不全的才開草稿 Pull Request 等人補。
 
 流程
   1. 用 check_redeem_codes.py 找新碼；來源讀不到或格式變了就停止，不動任何檔案
@@ -125,6 +125,13 @@ def open_pr(new):
     data['checkedAt'] = datetime.now(TAIPEI).isoformat(timespec='seconds')
     names = '、'.join(i['code'] for i in items)
     title = f'新增:兌換碼 {names}'
+    if not any(incomplete(i) for i in items):
+        DATA.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+        command('git', 'add', '--', 'data/redeem-codes.json')
+        command('git', '-c', 'user.name=github-actions[bot]', '-c', 'user.email=41898282+github-actions[bot]@users.noreply.github.com', 'commit', '-m', title)
+        command('git', 'push', 'origin', 'HEAD:refs/heads/main')
+        return f'已直接推 main 上站：{names}'
+
     branch = PREFIX + datetime.now(TAIPEI).strftime('%Y%m%d-%H%M%S')
 
     command('git', 'switch', '-c', branch)
@@ -142,7 +149,7 @@ def open_pr(new):
 
 
 def main():
-    code, new = run('有新的兌換碼時，開 Pull Request 等人確認')
+    code, new = run('有新的兌換碼時直接推 main，資料不全才開草稿 Pull Request')
     if code or not new:
         return code
     try:

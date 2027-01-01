@@ -1,6 +1,74 @@
 {
-  "checkedAt": "2026-12-31T11:35:00+08:00",
+  "checkedAt": "2027-01-01T09:40:00+08:00",
   "codes": [
+    {
+      "addedAt": "2027-01-01",
+      "code": "HOPE27RA9G",
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×188",
+        "滿願星×10",
+        "金幣×6000"
+      ],
+      "expires": "2027-01-31"
+    },
+    {
+      "addedAt": "2027-01-01",
+      "code": "CHEER27PM4W",
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×128",
+        "滿願星×10",
+        "金幣×6000"
+      ],
+      "expires": "2027-01-31"
+    },
+    {
+      "addedAt": "2027-01-01",
+      "code": "SPARK27GY4V",
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×88",
+        "滿願星×10",
+        "金幣×6000"
+      ],
+      "expires": "2027-01-31"
+    },
+    {
+      "addedAt": "2027-01-01",
+      "code": "LUCKY27RP9T",
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×68",
+        "滿願星×10",
+        "金幣×6000"
+      ],
+      "expires": "2027-01-31"
+    },
+    {
+      "addedAt": "2027-01-01",
+      "code": "RING27QX7M",
+      "expiresAt": "2027-01-31T23:59:00+08:00",
+      "reward": [
+        "月光水晶×58",
+        "滿願星×10",
+        "金幣×6000"
+      ],
+      "expires": "2027-01-31"
+    },
+    {
+      "addedAt": "2027-01-01",
+      "code": "ny2027happy",
+      "expiresAt": "2027-01-31T10:00:00+08:00",
+      "reward": [
+        "滿願星×50",
+        "人魚誘魚劑×3",
+        "肥料×3",
+        "鳥食×3",
+        "維修盒×3"
+      ],
+      "expires": "2027-01-31"
+    },
     {
       "addedAt": "2026-12-31",
       "code": "BIZBOOM",
@@ -121,17 +189,6 @@
         "月光水晶×100"
       ],
       "expires": "2027-01-03"
-    },
-    {
-      "addedAt": null,
-      "code": "letsgoall100",
-      "expiresAt": "2026-12-31T23:59:00+08:00",
-      "reward": [
-        "滿願星×10",
-        "彩虹花束×1",
-        "驚喜扭蛋×2"
-      ],
-      "expires": "2026-12-31"
     }
   ],
   "note": "不含中國大陸服每日碼與中文禮包碼（如「來小鎮妙想經營」），避免混服誤導。expiresAt 為台灣時間；來源只給日期者，以該來源換算時刻為準，實際以遊戲內為準。舊版 expires 僅代表 UTC 日期，精確到期時間以 expiresAt 為準。",
@@ -142,6 +199,7 @@
     "https://www.memuplay.com/blog/heartopia-codes.html",
     "https://steamcommunity.com/sharedfiles/filedetails/?id=3648116200",
     "https://www.polygon.com/heartopia-codes-redeem-how-to/",
-    "https://gamingonphone.com/guides/heartopia-redeem-codes-and-how-to-use-them/"
+    "https://gamingonphone.com/guides/heartopia-redeem-codes-and-how-to-use-them/",
+    "http://build-heartopia.com/news/heartopia-new-year-codes-2027"
   ]
 }
